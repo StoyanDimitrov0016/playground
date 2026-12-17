@@ -1,0 +1,174 @@
+@import "tailwindcss";
+@import "@xyflow/react/dist/style.css";
+
+@theme {
+  --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, "Cascadia Code", Consolas, monospace;
+
+  /* One color per package. Color in this app always means "which package". */
+  --color-pkg-react: #38bdf8;
+  --color-pkg-scheduler: #fbbf24;
+  --color-pkg-reconciler: #a78bfa;
+  --color-pkg-dom: #34d399;
+  --color-pkg-browser: #94a3b8;
+
+  --color-surface: #0c0d10;
+  --color-panel: #131419;
+  --color-panel-2: #1a1c22;
+  --color-line: #30343e;
+  --color-ink: #e6e7eb;
+  --color-muted: #aab0bb;
+  /* Lowest text tier: still >= 4.5:1 on every background above. */
+  --color-faint: #868d9c;
+}
+
+@layer base {
+  html {
+    color-scheme: dark;
+    /* Reserve the scrollbar's space so opening content never shifts the layout sideways. */
+    scrollbar-gutter: stable;
+  }
+
+  body {
+    @apply bg-surface text-ink antialiased;
+    font-feature-settings: "cv11", "ss01";
+  }
+
+  ::selection {
+    @apply bg-pkg-reconciler/40;
+  }
+}
+
+/* sugar-high token colors */
+:root {
+  --sh-class: #7dd3fc;
+  --sh-identifier: #e6e7eb;
+  --sh-sign: #8b93a1;
+  --sh-property: #c4b5fd;
+  --sh-entity: #6ee7b7;
+  --sh-jsxliterals: #fde68a;
+  --sh-string: #fca5a5;
+  --sh-keyword: #f472b6;
+  --sh-comment: #868d9c;
+}
+
+/* The live preview renders the user's (unstyled) DOM. Give it sensible defaults. */
+.sandbox-preview {
+  @apply text-sm leading-relaxed;
+}
+
+.sandbox-preview main,
+.sandbox-preview .card {
+  @apply flex flex-col items-start gap-2;
+}
+
+.sandbox-preview button {
+  @apply border-line bg-panel-2 text-ink hover:border-pkg-dom hover:text-pkg-dom rounded-md border px-3 py-1 transition-colors;
+}
+
+.sandbox-preview ul {
+  @apply list-inside list-disc;
+}
+
+.sandbox-preview footer,
+.sandbox-preview time {
+  @apply text-muted;
+}
+
+.prose-step p + p {
+  @apply mt-2;
+}
+
+.prose-step ul {
+  @apply mt-1 list-inside list-disc space-y-0.5;
+}
+
+.prose-step code {
+  @apply bg-panel-2 text-ink rounded px-1 py-px font-mono text-[0.85em];
+}
+
+.prose-step strong {
+  @apply text-ink font-semibold;
+}
+
+/* Long-form chapter text: reads like a page from a programming book. */
+.lesson {
+  @apply text-muted max-w-[68ch] text-[17px]/[1.75];
+}
+
+.lesson h2 {
+  @apply text-ink mt-12 mb-3 text-2xl font-semibold tracking-tight first:mt-0;
+}
+
+.lesson h3 {
+  @apply text-ink mt-8 mb-2 text-lg font-semibold;
+}
+
+.lesson p + p,
+.lesson ul + p,
+.lesson p + ul,
+.lesson ol + p,
+.lesson p + ol {
+  @apply mt-4;
+}
+
+.lesson ul,
+.lesson ol {
+  @apply space-y-1.5 pl-6;
+}
+
+.lesson ul {
+  @apply list-disc;
+}
+
+.lesson ol {
+  @apply list-decimal;
+}
+
+.lesson strong {
+  @apply text-ink font-semibold;
+}
+
+.lesson a {
+  @apply text-pkg-react underline underline-offset-2;
+}
+
+.lesson :not(pre) > code {
+  @apply bg-panel-2 text-ink rounded-sm px-1.5 py-0.5 font-mono text-[0.85em];
+}
+
+.lesson blockquote {
+  @apply border-pkg-react bg-pkg-react/5 text-ink my-6 rounded-r-lg border-l-4 px-5 py-3;
+}
+
+/* The fiber canvas (React Flow), in the app's palette. */
+.fiber-canvas .react-flow {
+  --xy-background-color: var(--color-panel);
+  --xy-background-pattern-dots-color: var(--color-line);
+  --xy-edge-stroke: #4a4f5c;
+  --xy-edge-stroke-width: 1.5;
+  --xy-controls-button-background-color: var(--color-panel-2);
+  --xy-controls-button-background-color-hover: var(--color-line);
+  --xy-controls-button-color: var(--color-muted);
+  --xy-controls-button-color-hover: var(--color-ink);
+  --xy-controls-button-border-color: var(--color-line);
+  --xy-controls-box-shadow: none;
+}
+
+.fiber-canvas .react-flow__pane {
+  cursor: grab;
+}
+
+.fiber-canvas .react-flow__pane.dragging {
+  cursor: grabbing;
+}
+
+/* Nodes draw their own border; the wrapper should not add one. */
+.fiber-canvas .react-flow__node-fiber,
+.fiber-canvas .react-flow__node-treeLabel {
+  @apply rounded-lg border-0 bg-transparent p-0;
+}
+
+.fiber-canvas .fiber-edge-shared path {
+  stroke-dasharray: 4 3;
+}

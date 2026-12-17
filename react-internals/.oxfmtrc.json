@@ -1,0 +1,17 @@
+{
+  "$schema": "./node_modules/oxfmt/configuration_schema.json",
+  "printWidth": 100,
+  "semi": true,
+  "singleQuote": false,
+  "jsxSingleQuote": false,
+  "trailingComma": "all",
+  "arrowParens": "always",
+  "sortTailwindcss": {},
+  "ignorePatterns": [
+    "src/routeTree.gen.ts",
+    ".output",
+    ".tanstack",
+    "dist",
+    "src/content/lessons/**"
+  ]
+}

@@ -20,6 +20,8 @@ export interface Chapter {
     | "/lifecycle"
     | "/hooks"
     | "/dispatcher"
+    | "/context"
+    | "/transitions"
     | "/lab"
     | "/real";
   group: ChapterGroup;
@@ -105,9 +107,27 @@ export const CHAPTERS: Chapter[] = [
     phases: ["trigger", "render"],
   },
   {
+    to: "/context",
+    group: "time",
+    number: "08",
+    title: "Context: values that skip the props",
+    short: "Context",
+    lead: "Where a provided value lives, and how a change reaches only the components that read it.",
+    phases: ["render"],
+  },
+  {
+    to: "/transitions",
+    group: "time",
+    number: "09",
+    title: "Transitions: urgent and not",
+    short: "Transitions",
+    lead: "How React tells a keystroke from a slow list, and renders the list without blocking the keystroke.",
+    phases: ["schedule", "render"],
+  },
+  {
     to: "/lab",
     group: "tools",
-    number: "08",
+    number: "10",
     title: "The lab: step through a render",
     short: "Lab",
     lead: "Click a button, then walk through every phase.",
@@ -116,7 +136,7 @@ export const CHAPTERS: Chapter[] = [
   {
     to: "/real",
     group: "tools",
-    number: "09",
+    number: "11",
     title: "Real fibers",
     short: "Real",
     lead: "The same trees, read straight out of the real React 19.",

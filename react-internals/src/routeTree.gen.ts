@@ -10,6 +10,7 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as ContextRouteImport } from './routes/context'
 import { Route as DispatcherRouteImport } from './routes/dispatcher'
 import { Route as FiberTreesRouteImport } from './routes/fiber-trees'
 import { Route as FibersRouteImport } from './routes/fibers'
@@ -19,10 +20,16 @@ import { Route as LabRouteImport } from './routes/lab'
 import { Route as LifecycleRouteImport } from './routes/lifecycle'
 import { Route as PhilosophyRouteImport } from './routes/philosophy'
 import { Route as RealRouteImport } from './routes/real'
+import { Route as TransitionsRouteImport } from './routes/transitions'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ContextRoute = ContextRouteImport.update({
+  id: '/context',
+  path: '/context',
   getParentRoute: () => rootRouteImport,
 } as any)
 const DispatcherRoute = DispatcherRouteImport.update({
@@ -70,9 +77,15 @@ const RealRoute = RealRouteImport.update({
   path: '/real',
   getParentRoute: () => rootRouteImport,
 } as any)
+const TransitionsRoute = TransitionsRouteImport.update({
+  id: '/transitions',
+  path: '/transitions',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/context': typeof ContextRoute
   '/dispatcher': typeof DispatcherRoute
   '/fiber-trees': typeof FiberTreesRoute
   '/fibers': typeof FibersRoute
@@ -82,9 +95,11 @@ export interface FileRoutesByFullPath {
   '/lifecycle': typeof LifecycleRoute
   '/philosophy': typeof PhilosophyRoute
   '/real': typeof RealRoute
+  '/transitions': typeof TransitionsRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/context': typeof ContextRoute
   '/dispatcher': typeof DispatcherRoute
   '/fiber-trees': typeof FiberTreesRoute
   '/fibers': typeof FibersRoute
@@ -94,10 +109,12 @@ export interface FileRoutesByTo {
   '/lifecycle': typeof LifecycleRoute
   '/philosophy': typeof PhilosophyRoute
   '/real': typeof RealRoute
+  '/transitions': typeof TransitionsRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/context': typeof ContextRoute
   '/dispatcher': typeof DispatcherRoute
   '/fiber-trees': typeof FiberTreesRoute
   '/fibers': typeof FibersRoute
@@ -107,11 +124,13 @@ export interface FileRoutesById {
   '/lifecycle': typeof LifecycleRoute
   '/philosophy': typeof PhilosophyRoute
   '/real': typeof RealRoute
+  '/transitions': typeof TransitionsRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
+    | '/context'
     | '/dispatcher'
     | '/fiber-trees'
     | '/fibers'
@@ -121,9 +140,11 @@ export interface FileRouteTypes {
     | '/lifecycle'
     | '/philosophy'
     | '/real'
+    | '/transitions'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
+    | '/context'
     | '/dispatcher'
     | '/fiber-trees'
     | '/fibers'
@@ -133,9 +154,11 @@ export interface FileRouteTypes {
     | '/lifecycle'
     | '/philosophy'
     | '/real'
+    | '/transitions'
   id:
     | '__root__'
     | '/'
+    | '/context'
     | '/dispatcher'
     | '/fiber-trees'
     | '/fibers'
@@ -145,10 +168,12 @@ export interface FileRouteTypes {
     | '/lifecycle'
     | '/philosophy'
     | '/real'
+    | '/transitions'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  ContextRoute: typeof ContextRoute
   DispatcherRoute: typeof DispatcherRoute
   FiberTreesRoute: typeof FiberTreesRoute
   FibersRoute: typeof FibersRoute
@@ -158,6 +183,7 @@ export interface RootRouteChildren {
   LifecycleRoute: typeof LifecycleRoute
   PhilosophyRoute: typeof PhilosophyRoute
   RealRoute: typeof RealRoute
+  TransitionsRoute: typeof TransitionsRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -167,6 +193,13 @@ declare module '@tanstack/react-router' {
       path: '/'
       fullPath: '/'
       preLoaderRoute: typeof IndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/context': {
+      id: '/context'
+      path: '/context'
+      fullPath: '/context'
+      preLoaderRoute: typeof ContextRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/dispatcher': {
@@ -232,11 +265,19 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof RealRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/transitions': {
+      id: '/transitions'
+      path: '/transitions'
+      fullPath: '/transitions'
+      preLoaderRoute: typeof TransitionsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  ContextRoute: ContextRoute,
   DispatcherRoute: DispatcherRoute,
   FiberTreesRoute: FiberTreesRoute,
   FibersRoute: FibersRoute,
@@ -246,6 +287,7 @@ const rootRouteChildren: RootRouteChildren = {
   LifecycleRoute: LifecycleRoute,
   PhilosophyRoute: PhilosophyRoute,
   RealRoute: RealRoute,
+  TransitionsRoute: TransitionsRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

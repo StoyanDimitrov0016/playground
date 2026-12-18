@@ -1,6 +1,7 @@
 import { createRootRoute, HeadContent, Outlet, Scripts } from "@tanstack/react-router";
 import type { ReactNode } from "react";
 
+import { AppDevtools } from "~/features/shell/app-devtools";
 import { AppSidebar } from "~/features/shell/app-sidebar";
 import { AppTopBar } from "~/features/shell/app-top-bar";
 import appCss from "~/styles/app.css?url";
@@ -44,6 +45,7 @@ function RootDocument({ children }: RootDocumentProps) {
       </head>
       <body className="min-h-dvh">
         {children}
+        <AppDevtools />
         <Scripts />
       </body>
     </html>

@@ -3,11 +3,19 @@
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
 @import "@fontsource-variable/geist";
+@import "@fontsource-variable/jetbrains-mono";
 
 @custom-variant dark (&:is(.dark *));
 
 @theme {
-  --font-mono: "JetBrains Mono", ui-monospace, "Cascadia Code", Consolas, monospace;
+  --font-mono: "JetBrains Mono Variable", ui-monospace, "Cascadia Code", Consolas, monospace;
+  /*
+   * No ligatures: code shows the characters you would type (=> stays two characters). Setting
+   * the features here also replaces the body's Geist features (cv11, ss01), which would pick
+   * other glyph variants in JetBrains Mono. Tailwind applies this with font-mono and to
+   * code, kbd, samp and pre.
+   */
+  --font-mono--font-feature-settings: "liga" 0, "calt" 0;
 
   /* One color per package. Color in this app always means "which package". */
   --color-pkg-react: #38bdf8;

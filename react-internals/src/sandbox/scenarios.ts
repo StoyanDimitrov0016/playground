@@ -173,6 +173,37 @@ export default function App() {
 }
 `;
 
+const renderPhaseUpdate = `import { useState } from "react";
+
+// Trend remembers the previous count and updates its own state
+// while rendering. React runs it again at once, with a different
+// dispatcher, before moving on.
+function Trend({ count }) {
+  const [previous, setPrevious] = useState(count);
+  const [trend, setTrend] = useState("steady");
+
+  if (previous !== count) {
+    log("Trend: count changed, set state during render");
+    setPrevious(count);
+    setTrend(count > previous ? "going up" : "going down");
+  }
+
+  return <p>{count} is {trend}</p>;
+}
+
+export default function App() {
+  const [count, setCount] = useState(0);
+
+  return (
+    <main>
+      <Trend count={count} />
+      <button onClick={() => setCount(count + 1)}>Up</button>
+      <button onClick={() => setCount(count - 1)}>Down</button>
+    </main>
+  );
+}
+`;
+
 export const SCENARIOS: Scenario[] = [
   {
     id: "batching",
@@ -209,6 +240,13 @@ export const SCENARIOS: Scenario[] = [
     teaches: "Why hooks are matched by call order, and what a conditional hook does to the list.",
     tryThis: "Click the button and press Next until React complains.",
     source: conditionalHook,
+  },
+  {
+    id: "render-phase-update",
+    title: "setState during render",
+    teaches: "A component updates its own state while rendering: HooksDispatcherOnRerender.",
+    tryThis: "Click “Up”, then press Next and watch the dispatcher change.",
+    source: renderPhaseUpdate,
   },
   {
     id: "lifecycle",

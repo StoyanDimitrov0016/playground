@@ -28,6 +28,60 @@ export function requestUpdateLane(ctx: EngineContext, fiber: Fiber): Lane {
   return lane;
 }
 
+/**
+ * ReactFiberHooks.js `enqueueRenderPhaseUpdate`: a component set its own state while rendering.
+ * No lane and no schedule: the update goes straight into the queue, and `renderWithHooks`
+ * calls the component again before leaving it.
+ */
+function enqueueRenderPhaseUpdate(
+  ctx: EngineContext,
+  fiber: Fiber,
+  queue: HookQueue,
+  action: Action,
+): void {
+  const rendering = ctx.currentlyRenderingFiber;
+
+  if (!rendering || (fiber !== rendering && fiber.alternate !== rendering)) {
+    throw new Error(
+      "Cannot update a component while rendering a different component. This simulation only models a component updating its own state during render.",
+    );
+  }
+
+  const update: HookUpdate = {
+    id: ctx.nextUpdateId,
+    lane: NoLane,
+    action,
+    hasEagerState: false,
+    eagerState: null,
+    next: null,
+  };
+
+  ctx.nextUpdateId += 1;
+
+  const pending = queue.pending;
+
+  if (!pending) {
+    update.next = update;
+  } else {
+    update.next = pending.next;
+    pending.next = update;
+  }
+
+  queue.pending = update;
+  ctx.didScheduleRenderPhaseUpdate = true;
+
+  ctx.emit({
+    pkg: "react-reconciler",
+    phase: "render",
+    subphase: "beginWork",
+    fn: "enqueueRenderPhaseUpdate",
+    fiber: rendering,
+    tone: "user",
+    title: `setState(${describe(action)}) while ${fiberName(rendering)} is rendering`,
+    detail: `${fiberName(rendering)} updated its own state during render. Nothing is scheduled: the update goes straight into the hook's circular \`queue.pending\`, and React marks that the component must run again as soon as it returns.`,
+  });
+}
+
 /** ReactFiberHooks.js `dispatchSetState`: what `setCount(...)` really is. */
 export function dispatchSetState(
   ctx: EngineContext,
@@ -36,7 +90,9 @@ export function dispatchSetState(
   action: Action,
 ): void {
   if (ctx.executionContext === "render") {
-    throw new Error("This simulation does not model setState during render.");
+    enqueueRenderPhaseUpdate(ctx, fiber, queue, action);
+
+    return;
   }
 
   ctx.emit({

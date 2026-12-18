@@ -14,7 +14,8 @@ export interface LoopTask {
 export type DispatcherName =
   | "ContextOnlyDispatcher"
   | "HooksDispatcherOnMount"
-  | "HooksDispatcherOnUpdate";
+  | "HooksDispatcherOnUpdate"
+  | "HooksDispatcherOnRerender";
 
 export type ExecutionContext = "none" | "event" | "render" | "commit" | "passive";
 
@@ -100,6 +101,8 @@ export interface EngineContext {
   workInProgressHook: Hook | null;
   hookIndex: number;
   didReceiveUpdate: boolean;
+  /** Set when a component calls its own setState while rendering: it must run again. */
+  didScheduleRenderPhaseUpdate: boolean;
 
   nextFiberId: number;
   nextUpdateId: number;
@@ -138,6 +141,7 @@ export function createContext(): EngineContext {
     currentlyRenderingFiber: null,
     currentHook: null,
     workInProgressHook: null,
+    didScheduleRenderPhaseUpdate: false,
     hookIndex: 0,
     didReceiveUpdate: false,
 

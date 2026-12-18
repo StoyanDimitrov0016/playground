@@ -75,7 +75,41 @@ export function renderWithHooks(
       : `A current hook list exists (on \`fiber.alternate\`). Every hook call will **clone the next node** of that list. React matches hooks by call order alone.`,
   });
 
-  const children = Component(props);
+  let children = Component(props);
+  let passes = 1;
+
+  // ReactFiberHooks.js `renderWithHooksAgain`: a setState during render means the output is
+  // already stale, so React calls the component again at once, before moving to any child.
+  while (ctx.didScheduleRenderPhaseUpdate) {
+    ctx.didScheduleRenderPhaseUpdate = false;
+
+    if (passes >= RE_RENDER_LIMIT) {
+      throw new Error(
+        "Too many re-renders. React limits the number of renders to prevent an infinite loop.",
+      );
+    }
+
+    passes += 1;
+    ctx.currentHook = null;
+    ctx.workInProgressHook = null;
+    ctx.hookIndex = 0;
+    workInProgress.updateQueue = null;
+    ctx.dispatcher = "HooksDispatcherOnRerender";
+
+    ctx.emit({
+      pkg: "react-reconciler",
+      phase: "render",
+      subphase: "beginWork",
+      fn: "renderWithHooksAgain",
+      fiber: workInProgress,
+      tone: "user",
+      title: `Install HooksDispatcherOnRerender, call ${name}(props) again (pass ${passes})`,
+      detail: `${name} called its own \`setState\` while rendering, so the result it just returned is already out of date. React does not continue to the children: it resets the hook cursor and calls ${name} again right away.\n\nThis pass **reuses the hook list built moments ago** instead of the one on screen, and each \`useState\` applies the updates queued during render. After ${RE_RENDER_LIMIT} passes React gives up with "Too many re-renders".`,
+    });
+
+    children = Component(props);
+  }
+
   const lastHook = ctx.currentHook as Hook | null;
   const tooFewHooks = Boolean(lastHook?.next);
 
@@ -102,6 +136,9 @@ export function renderWithHooks(
 
   return children;
 }
+
+/** React's limit on render-phase re-runs before it reports an infinite loop. */
+const RE_RENDER_LIMIT = 25;
 
 function requireFiber(ctx: EngineContext): Fiber {
   const fiber = ctx.currentlyRenderingFiber;
@@ -144,6 +181,10 @@ function updateWorkInProgressHook(ctx: EngineContext, kind: HookKind): Hook {
     ? ((current?.memoizedState as Hook | null) ?? null)
     : ctx.currentHook.next;
 
+  if (ctx.dispatcher === "HooksDispatcherOnRerender") {
+    return reuseWorkInProgressHook(ctx, fiber, nextCurrentHook, kind);
+  }
+
   if (!nextCurrentHook) {
     throw new HookOrderError(
       `Rendered more hooks than during the previous render. Hook #${ctx.hookIndex - 1} (${kind}) has no matching node in the current list.`,
@@ -178,6 +219,38 @@ function updateWorkInProgressHook(ctx: EngineContext, kind: HookKind): Hook {
   return hook;
 }
 
+/**
+ * During a re-run, the draft fiber already holds the list built by the previous pass, so the
+ * cursor walks that list. The current cursor moves along too: effects compare against it.
+ */
+function reuseWorkInProgressHook(
+  ctx: EngineContext,
+  fiber: Fiber,
+  nextCurrentHook: Hook | null,
+  kind: HookKind,
+): Hook {
+  const nextHook = !ctx.workInProgressHook
+    ? (fiber.memoizedState as Hook | null)
+    : ctx.workInProgressHook.next;
+
+  if (!nextHook) {
+    throw new HookOrderError(
+      `Rendered more hooks than during the previous render. Hook #${ctx.hookIndex - 1} (${kind}) has no matching node in the list.`,
+    );
+  }
+
+  if (nextHook.debugKind !== kind) {
+    throw new HookOrderError(
+      `React has detected a change in the order of Hooks called by ${fiberName(fiber)}. Hook #${ctx.hookIndex - 1} was ${nextHook.debugKind} in the previous pass, now it is ${kind}.`,
+    );
+  }
+
+  ctx.currentHook = nextCurrentHook;
+  ctx.workInProgressHook = nextHook;
+
+  return nextHook;
+}
+
 function takeHookIndex(ctx: EngineContext): number {
   const index = ctx.hookIndex;
 
@@ -199,7 +272,87 @@ export function useReducerImpl(
     return mountReducer(ctx, kind, reducer, initialArg, init);
   }
 
+  if (ctx.dispatcher === "HooksDispatcherOnRerender") {
+    return rerenderReducer(ctx, kind, reducer);
+  }
+
   return updateReducer(ctx, kind, reducer);
+}
+
+/** ReactFiberHooks.js `rerenderReducer`: apply only the updates queued during this render. */
+function rerenderReducer(
+  ctx: EngineContext,
+  kind: "useState" | "useReducer",
+  reducer: Reducer,
+): [unknown, (action: Action) => void] {
+  const index = takeHookIndex(ctx);
+  const fiber = requireFiber(ctx);
+  const hook = updateWorkInProgressHook(ctx, kind);
+  const queue = hook.queue;
+
+  if (!queue || !queue.dispatch) {
+    throw new HookOrderError(`Hook #${index} has no update queue.`);
+  }
+
+  queue.lastRenderedReducer = reducer;
+
+  const last = queue.pending;
+  const previousState = hook.memoizedState;
+
+  if (!last) {
+    ctx.emit({
+      pkg: "react-reconciler",
+      phase: "render",
+      subphase: "beginWork",
+      fn: "rerenderReducer",
+      fiber,
+      hookIndex: index,
+      title: `Hook #${index} ${kind}: nothing queued during render, keep ${describe(previousState)}`,
+      detail: `The cursor reused the node from the previous pass. No render-phase update is waiting in its queue.`,
+    });
+
+    return [previousState, queue.dispatch];
+  }
+
+  queue.pending = null;
+
+  let newState = previousState;
+  const first = last.next;
+  let update = first;
+
+  do {
+    if (!update) {
+      break;
+    }
+
+    newState = reducer(newState, update.action);
+    update = update.next;
+  } while (update !== first);
+
+  if (!Object.is(newState, previousState)) {
+    ctx.didReceiveUpdate = true;
+  }
+
+  hook.memoizedState = newState;
+
+  if (!hook.baseQueue) {
+    hook.baseState = newState;
+  }
+
+  queue.lastRenderedState = newState;
+
+  ctx.emit({
+    pkg: "react-reconciler",
+    phase: "render",
+    subphase: "beginWork",
+    fn: "rerenderReducer",
+    fiber,
+    hookIndex: index,
+    title: `Hook #${index} ${kind}: render-phase update ${describe(previousState)} → ${describe(newState)}`,
+    detail: `The update was queued by a \`setState\` call during the previous pass. It is applied right here, in the same render, so the screen never shows the stale value.`,
+  });
+
+  return [newState, queue.dispatch];
 }
 
 function mountReducer(
@@ -507,10 +660,11 @@ export function useEffectImpl(
   }
 
   const hook = updateWorkInProgressHook(ctx, kind);
-  const previous = hook.memoizedState as Effect;
-  const inst = previous.inst;
+  const inst = (hook.memoizedState as Effect).inst;
+  // Compare with the effect on screen, not with an earlier pass of this same render.
+  const previous = ctx.currentHook ? (ctx.currentHook.memoizedState as Effect) : null;
 
-  if (deps && areHookInputsEqual(deps, previous.deps)) {
+  if (deps && previous && areHookInputsEqual(deps, previous.deps)) {
     hook.memoizedState = pushEffect(fiber, hookFlag, create, inst, deps, index);
 
     ctx.emit({
@@ -539,7 +693,7 @@ export function useEffectImpl(
     fiber,
     hookIndex: index,
     tone: "effect",
-    title: `Hook #${index} ${kind}: deps changed ${describe(previous.deps)} → ${describe(deps)}`,
+    title: `Hook #${index} ${kind}: deps changed ${describe(previous ? previous.deps : null)} → ${describe(deps)}`,
     detail: `Pushed **with** \`HasEffect\`. During commit, the previous cleanup (stored in the shared \`inst.destroy\`) runs first, then the new effect, ${when}.`,
   });
 }

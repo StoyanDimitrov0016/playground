@@ -52,14 +52,17 @@ export function TreeWalk() {
   useHotkey(KEYS.reset, walk.reset, { target: figureRef, enabled: !atStart });
 
   return (
+    // tabIndex -1: a click anywhere on the card focuses it, so its keys work; Tab skips it.
     <figure
       ref={figureRef}
+      tabIndex={-1}
       aria-label="The fiber walk. Space plays or pauses, the arrow keys step, Home resets."
-      className="border-line bg-panel focus-within:border-pkg-react/60 flex flex-col gap-3 rounded-xl border p-3"
+      className="border-line bg-panel focus-within:border-pkg-react/60 flex flex-col gap-3 rounded-xl border p-3 outline-none"
     >
       <div className="flex flex-wrap items-center gap-1">
         <Button
-          variant="solid"
+          size="xs"
+          variant="default"
           onClick={walk.togglePlay}
           aria-keyshortcuts={formatForAria(KEYS.play)}
         >
@@ -67,13 +70,27 @@ export function TreeWalk() {
           {walk.playing ? "Pause" : "Play"}
           <Key>{formatForDisplay(KEYS.play)}</Key>
         </Button>
-        <Button onClick={walk.prev} disabled={atStart} aria-keyshortcuts={formatForAria(KEYS.back)}>
+        <Button
+          size="xs"
+          variant="ghost"
+          onClick={walk.prev}
+          disabled={atStart}
+          aria-keyshortcuts={formatForAria(KEYS.back)}
+        >
           <StepBack className="size-3" /> Back <Key>{formatForDisplay(KEYS.back)}</Key>
         </Button>
-        <Button onClick={walk.next} disabled={atEnd} aria-keyshortcuts={formatForAria(KEYS.step)}>
+        <Button
+          size="xs"
+          variant="ghost"
+          onClick={walk.next}
+          disabled={atEnd}
+          aria-keyshortcuts={formatForAria(KEYS.step)}
+        >
           Step <StepForward className="size-3" /> <Key>{formatForDisplay(KEYS.step)}</Key>
         </Button>
         <Button
+          size="xs"
+          variant="ghost"
           onClick={walk.reset}
           disabled={atStart}
           aria-keyshortcuts={formatForAria(KEYS.reset)}
@@ -104,7 +121,7 @@ export function TreeWalk() {
         </ReactFlow>
         <ul className="bg-surface/80 absolute bottom-2 left-2 flex gap-3 rounded-md px-2 py-1 font-mono text-[11px]">
           {POINTERS.map((kind) => (
-            <li key={kind} className="text-muted flex items-center gap-1.5">
+            <li key={kind} className="text-muted-foreground flex items-center gap-1.5">
               <span
                 aria-hidden
                 className="h-0.5 w-3"

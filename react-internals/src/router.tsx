@@ -1,5 +1,6 @@
 import { createRouter } from "@tanstack/react-router";
 
+import { ChapterPending, RouteError, RouteNotFound } from "./features/shell/route-states";
 import { routeTree } from "./routeTree.gen";
 
 export function getRouter() {
@@ -7,6 +8,9 @@ export function getRouter() {
     routeTree,
     scrollRestoration: true,
     defaultPreload: "intent",
+    defaultPendingComponent: ChapterPending,
+    defaultErrorComponent: RouteError,
+    defaultNotFoundComponent: RouteNotFound,
   });
 }
 

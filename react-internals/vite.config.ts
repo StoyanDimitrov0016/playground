@@ -2,6 +2,7 @@ import babel from "@rolldown/plugin-babel";
 import { devtools } from "@tanstack/devtools-vite";
 import tailwindcss from "@tailwindcss/vite";
 import { tanstackStart } from "@tanstack/react-start/plugin/vite";
+import { nitro } from "nitro/vite";
 import viteReact, { reactCompilerPreset } from "@vitejs/plugin-react";
 import { defineConfig } from "vite";
 
@@ -35,6 +36,8 @@ export default defineConfig({
     devtools(),
     tailwindcss(),
     tanstackStart(),
+    // Builds the server for the host: Vercel detects it, and locally it writes .output/.
+    nitro(),
     viteReact(),
     babel({ presets: [reactCompilerPreset()] }),
   ],

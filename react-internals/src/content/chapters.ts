@@ -1,7 +1,16 @@
 import type { PipelinePhase } from "./phases";
 
 export interface Chapter {
-  to: "/" | "/jsx" | "/fibers" | "/hooks" | "/lab" | "/real";
+  to:
+    | "/"
+    | "/jsx"
+    | "/fibers"
+    | "/fiber-trees"
+    | "/hooks"
+    | "/dispatcher"
+    | "/lifecycle"
+    | "/lab"
+    | "/real";
   number: string;
   title: string;
   short: string;
@@ -29,22 +38,46 @@ export const CHAPTERS: Chapter[] = [
   {
     to: "/fibers",
     number: "02",
-    title: "Fibers and the two trees",
+    title: "What a fiber is",
     short: "Fibers",
-    blurb: "React's record of each component, kept in two trees.",
+    blurb: "React's long-lived record of each component, tag and piece of text.",
+    phases: ["render"],
+  },
+  {
+    to: "/fiber-trees",
+    number: "03",
+    title: "Two trees and one pointer",
+    short: "Trees",
+    blurb: "How fibers link up, how React walks them, and the draft tree.",
     phases: ["render", "commit"],
   },
   {
     to: "/hooks",
-    number: "03",
+    number: "04",
     title: "Hooks are a linked list",
     short: "Hooks",
-    blurb: "Where state lives, and why hook order matters.",
+    blurb: "Where hook state lives, and why the order of calls matters.",
+    phases: ["render"],
+  },
+  {
+    to: "/dispatcher",
+    number: "05",
+    title: "The dispatcher and updates",
+    short: "Dispatcher",
+    blurb: "How useState reaches React, and what setState really does.",
     phases: ["trigger", "render"],
   },
   {
+    to: "/lifecycle",
+    number: "06",
+    title: "Mount, update, unmount",
+    short: "Lifecycle",
+    blurb: "Class methods and effects, and the phase each one runs in.",
+    phases: ["render", "commit", "passive"],
+  },
+  {
     to: "/lab",
-    number: "04",
+    number: "07",
     title: "The lab: step through a render",
     short: "Lab",
     blurb: "Click a button, then walk through every phase.",
@@ -52,7 +85,7 @@ export const CHAPTERS: Chapter[] = [
   },
   {
     to: "/real",
-    number: "05",
+    number: "08",
     title: "Real fibers",
     short: "Real",
     blurb: "The same trees, read out of the real React 19.",

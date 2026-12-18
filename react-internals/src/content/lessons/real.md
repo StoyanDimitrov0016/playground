@@ -1,6 +1,6 @@
 ## The model, checked against the real thing
 
-The lab runs a small copy of React written for this site, so it can pause after every step. This page has no copy: it runs the same experiments on the real **React 19** that renders the page you are reading, then reads the fiber trees out of it. Click a box to see its real fields.
+Why this page? Everything in the lab comes from a model, and a model is only useful if it matches the real thing. The lab runs a small copy of React written for this site, so it can pause after every step. This page has no copy: it runs the same experiments on the real **React 19** that renders the page you are reading, then reads the fiber trees out of it. Click a box to see its real fields.
 
 <!-- widget:real -->
 

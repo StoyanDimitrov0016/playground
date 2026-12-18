@@ -12,7 +12,10 @@ export const Route = createFileRoute("/jsx")({
 
 function JsxPage() {
   return (
-    <ChapterLayout to="/jsx" lead="What your JSX turns into before React ever sees it.">
+    <ChapterLayout
+      to="/jsx"
+      lead="Why we describe UI instead of building it step by step, and what that description turns into."
+    >
       <Lesson source={lesson} widgets={{ explorer: <JsxExplorer /> }} />
     </ChapterLayout>
   );

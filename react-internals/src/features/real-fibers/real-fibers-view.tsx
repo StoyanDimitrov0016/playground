@@ -26,7 +26,7 @@ export function RealFibersView() {
           setSelectedKey(null);
         }}
       />
-      <div className="grid items-start gap-4 lg:grid-cols-[320px_minmax(0,1fr)]">
+      <div className="grid items-start gap-4 lg:grid-cols-[minmax(18rem,1fr)_minmax(0,2fr)]">
         <Panel title="Your app, on real React">
           <div ref={containerRef} className="sandbox-preview bg-surface rounded-lg p-4" />
           {real.error ? <p className="mt-2 font-mono text-xs text-red-300">{real.error}</p> : null}

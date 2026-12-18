@@ -36,13 +36,18 @@ export function PhaseExplorer() {
         </div>
         <div className="flex flex-col gap-3">
           <p className="text-faint text-sm">Who does the work</p>
-          <ul className="flex flex-col gap-2">
+          <ul className="grid grid-cols-[max-content_minmax(0,1fr)] gap-x-3 gap-y-2">
             {workers.map((worker) => (
-              <li key={worker.meta.name} className="flex items-baseline gap-3">
-                <span className={cn("w-36 shrink-0 font-mono text-sm", worker.meta.text)}>
+              <li
+                key={worker.meta.name}
+                className="col-span-2 grid grid-cols-subgrid items-baseline"
+              >
+                <span className={cn("font-mono text-sm", worker.meta.text)}>
                   {worker.meta.label}
                 </span>
-                <span className="text-muted font-mono text-xs">{worker.functions.join(" · ")}</span>
+                <span className="text-muted font-mono text-xs wrap-anywhere">
+                  {worker.functions.join(" · ")}
+                </span>
               </li>
             ))}
           </ul>

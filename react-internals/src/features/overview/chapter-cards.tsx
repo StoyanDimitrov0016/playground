@@ -5,7 +5,7 @@ import { CHAPTERS } from "~/content/chapters";
 /** The chapters as one path to walk, in order. */
 export function ChapterCards() {
   return (
-    <ol className="grid gap-px overflow-hidden rounded-2xl sm:grid-cols-5">
+    <ol className="grid gap-px overflow-hidden rounded-2xl sm:grid-cols-2 lg:grid-cols-4">
       {CHAPTERS.filter((chapter) => chapter.to !== "/").map((chapter) => (
         <li key={chapter.to} className="bg-line">
           <Link

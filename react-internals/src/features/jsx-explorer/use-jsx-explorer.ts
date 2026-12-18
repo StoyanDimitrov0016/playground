@@ -4,8 +4,6 @@ import { Fragment, jsx } from "~/engine/element";
 import { compileJsx, type CompileResult } from "~/sandbox/compile";
 import { evaluateModule } from "~/sandbox/evaluate";
 
-import { toElementTree, type ElementNode } from "./element-tree";
-
 export const DEFAULT_JSX = `function Card({ title, children }) {
   log("Card was called");
 
@@ -34,7 +32,6 @@ export interface JsxExplorer {
   source: string;
   setSource: (value: string) => void;
   compiled: CompileResult | null;
-  tree: ElementNode[];
   calls: string[];
   error: string | null;
 }
@@ -45,7 +42,7 @@ export function useJsxExplorer({ initialSource }: UseJsxExplorerOptions): JsxExp
   const outcome = compileJsx(source);
 
   if (!outcome.ok) {
-    return { source, setSource, compiled: null, tree: [], calls: [], error: outcome.error };
+    return { source, setSource, compiled: null, calls: [], error: outcome.error };
   }
 
   const calls: string[] = [];
@@ -67,14 +64,13 @@ export function useJsxExplorer({ initialSource }: UseJsxExplorerOptions): JsxExp
   );
 
   if (!evaluated.ok) {
-    return { source, setSource, compiled: outcome.result, tree: [], calls, error: evaluated.error };
+    return { source, setSource, compiled: outcome.result, calls, error: evaluated.error };
   }
 
   return {
     source,
     setSource,
     compiled: outcome.result,
-    tree: toElementTree(evaluated.exports.default),
     calls,
     error: null,
   };

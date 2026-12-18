@@ -86,8 +86,12 @@ export function useRealReactRoot({ source, containerRef }: UseRealReactRootOptio
     return () => {
       observer.disconnect();
       clearInterval(interval);
-      root.unmount();
-      host.remove();
+      // The cleanup runs while the page's own React is rendering; unmounting another root
+      // synchronously from there is not allowed, so wait for that render to finish.
+      queueMicrotask(() => {
+        root.unmount();
+        host.remove();
+      });
     };
   }, [containerRef, loaded]);
 

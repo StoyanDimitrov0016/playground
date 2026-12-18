@@ -9,6 +9,27 @@ export default defineConfig({
   resolve: {
     tsconfigPaths: true,
   },
+  build: {
+    rolldownOptions: {
+      output: {
+        codeSplitting: {
+          // React DOM only changes when React is upgraded. In its own chunk it stays cached
+          // across deploys, and the entry chunk holds the app's own code.
+          groups: [{ name: "react", test: /node_modules[\\/](react|react-dom|scheduler)[\\/]/ }],
+        },
+      },
+      onLog(level, log, handler) {
+        // The React Compiler reads "use no memo" before bundling, so the bundler dropping the
+        // line changes nothing: the opted-out components ship without memo caches. Other
+        // directives still warn.
+        if (log.code === "MODULE_LEVEL_DIRECTIVE" && log.message.includes('"use no memo"')) {
+          return;
+        }
+
+        handler(level, log);
+      },
+    },
+  },
   plugins: [
     // Must come first. It also strips the devtools out of production builds.
     devtools(),

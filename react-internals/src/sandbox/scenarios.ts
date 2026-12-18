@@ -1,8 +1,8 @@
-export interface Scenario {
-  id: string;
-  title: string;
-  teaches: string;
-  tryThis: string;
+import { SCENARIO_INFO, type ScenarioId, type ScenarioInfo } from "./scenario-info";
+
+export { DEFAULT_SCENARIO_ID } from "./scenario-info";
+
+export interface Scenario extends ScenarioInfo {
   source: string;
 }
 
@@ -204,60 +204,23 @@ export default function App() {
 }
 `;
 
-export const SCENARIOS: Scenario[] = [
-  {
-    id: "batching",
-    title: "Batching & effects",
-    teaches: "Three setState calls become one render. Layout vs passive effects and cleanups.",
-    tryThis: "Click “Add twice” in your app, then press Next.",
-    source: batching,
-  },
-  {
-    id: "bailout",
-    title: "Bailouts",
-    teaches: "Eager bailout in setState, render-then-bailout, and skipped subtrees.",
-    tryThis: 'Click “Set "a" (same)” and press Next. Then click “Set "b"” twice.',
-    source: bailout,
-  },
-  {
-    id: "lanes",
-    title: "Lanes & priority",
-    teaches:
-      "SyncLane (click) vs DefaultLane (timer). Lower-priority updates get skipped and rebased.",
-    tryThis: "Open the Code tab: the comment at the top has three steps.",
-    source: lanes,
-  },
-  {
-    id: "keys",
-    title: "Keys & reconciliation",
-    teaches: "Reuse, Placement (moves), and ChildDeletion while diffing a keyed list.",
-    tryThis: "Click “Reverse”, then press Next and watch which boxes move.",
-    source: keys,
-  },
-  {
-    id: "conditional-hook",
-    title: "Breaking hook order",
-    teaches: "Why hooks are matched by call order, and what a conditional hook does to the list.",
-    tryThis: "Click the button and press Next until React complains.",
-    source: conditionalHook,
-  },
-  {
-    id: "render-phase-update",
-    title: "setState during render",
-    teaches: "A component updates its own state while rendering: HooksDispatcherOnRerender.",
-    tryThis: "Click “Up”, then press Next and watch the dispatcher change.",
-    source: renderPhaseUpdate,
-  },
-  {
-    id: "lifecycle",
-    title: "Mount & unmount",
-    teaches: "Deletion, layout cleanups in mutation, passive cleanups later.",
-    tryThis: "Click “Toggle clock”, then press Next to see the cleanups.",
-    source: lifecycle,
-  },
-];
+const SOURCES: Record<ScenarioId, string> = {
+  batching,
+  bailout,
+  lanes,
+  keys,
+  "conditional-hook": conditionalHook,
+  "render-phase-update": renderPhaseUpdate,
+  lifecycle,
+};
 
-export const DEFAULT_SCENARIO_ID = "batching";
+export const SCENARIOS: Scenario[] = SCENARIO_INFO.map((info) => ({
+  id: info.id,
+  title: info.title,
+  teaches: info.teaches,
+  tryThis: info.tryThis,
+  source: SOURCES[info.id],
+}));
 
 export function findScenario(id: string): Scenario {
   const scenario = SCENARIOS.find((item) => item.id === id) ?? SCENARIOS[0];

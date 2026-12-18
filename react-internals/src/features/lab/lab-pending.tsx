@@ -1,4 +1,4 @@
-import { SCENARIOS } from "~/sandbox/scenarios";
+import { SCENARIO_INFO } from "~/sandbox/scenario-info";
 import { Skeleton } from "~/ui/skeleton";
 
 /** The lab's placeholder, laid out with the workbench's own classes so nothing jumps on load. */
@@ -7,7 +7,7 @@ export function LabPending() {
     <div className="mx-auto flex w-full max-w-[1600px] flex-col gap-4 px-4 py-6">
       <div className="flex flex-wrap items-center gap-3">
         <div className="flex flex-wrap gap-1.5">
-          {SCENARIOS.map((scenario) => (
+          {SCENARIO_INFO.map((scenario) => (
             // The real title, invisible, gives each chip the width of the real button.
             <Skeleton
               key={scenario.id}

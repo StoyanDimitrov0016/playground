@@ -1,9 +1,10 @@
 import { useNavigate } from "@tanstack/react-router";
 import { Children, isValidElement, type ReactNode } from "react";
-import ReactMarkdown, { type Components } from "react-markdown";
+import { Markdown as TanStackMarkdown, type MarkdownComponents } from "@tanstack/markdown/react";
 
 import { cn } from "./cn";
 import { CodeBlock } from "./code-block";
+import { toCodeLanguage } from "./highlighter";
 
 export interface MarkdownProps {
   source: string;
@@ -28,6 +29,17 @@ function textOf(node: ReactNode): string {
   return "";
 }
 
+/** The fence language TanStack Markdown puts on the inner `<code class="language-x">`. */
+function fenceOf(node: ReactNode): string | null {
+  if (!isValidElement<{ className?: string }>(node)) {
+    return null;
+  }
+
+  const match = /language-(\w+)/.exec(node.props.className ?? "");
+
+  return match?.[1] ?? null;
+}
+
 interface InternalLinkProps {
   href: string;
   children: ReactNode;
@@ -50,7 +62,7 @@ function InternalLink({ href, children }: InternalLinkProps) {
   );
 }
 
-const COMPONENTS: Components = {
+const COMPONENTS: MarkdownComponents = {
   a: ({ href, children }) => {
     if (href?.startsWith("/")) {
       return <InternalLink href={href}>{children}</InternalLink>;
@@ -62,11 +74,19 @@ const COMPONENTS: Components = {
       </a>
     );
   },
+  // Wide tables scroll on their own instead of widening the page on small screens.
+  table: ({ children }) => (
+    <div className="my-6 overflow-x-auto">
+      <table>{children}</table>
+    </div>
+  ),
   // Fenced code blocks get the same highlighting as every other code sample in the app.
   pre: ({ children }) => {
-    const code = textOf(Children.toArray(children)).replace(/\n$/, "");
+    const nodes = Children.toArray(children);
+    const code = textOf(nodes).replace(/\n$/, "");
+    const lang = toCodeLanguage(fenceOf(nodes[0] ?? null));
 
-    return <CodeBlock code={code} className="my-5" />;
+    return <CodeBlock code={code} lang={lang} className="my-5" />;
   },
 };
 
@@ -78,7 +98,7 @@ export function Markdown({ source, variant = "compact", className }: MarkdownPro
         className,
       )}
     >
-      <ReactMarkdown components={COMPONENTS}>{source}</ReactMarkdown>
+      <TanStackMarkdown components={COMPONENTS}>{source}</TanStackMarkdown>
     </div>
   );
 }

@@ -37,19 +37,54 @@
   ::selection {
     @apply bg-pkg-reconciler/40;
   }
+
+  /* One focus ring for every control, shown only for keyboard focus. */
+  :focus-visible {
+    outline: 2px solid color-mix(in srgb, var(--color-pkg-react) 70%, transparent);
+    outline-offset: 2px;
+  }
 }
 
-/* sugar-high token colors */
-:root {
-  --sh-class: #7dd3fc;
-  --sh-identifier: #e6e7eb;
-  --sh-sign: #8b93a1;
-  --sh-property: #c4b5fd;
-  --sh-entity: #6ee7b7;
-  --sh-jsxliterals: #fde68a;
-  --sh-string: #fca5a5;
-  --sh-keyword: #f472b6;
-  --sh-comment: #868d9c;
+/* @tanstack/highlight token colors: one palette for every code sample and the editor. */
+.th-keyword {
+  color: #f472b6;
+}
+
+.th-property,
+.th-attr {
+  color: #c4b5fd;
+}
+
+.th-string {
+  color: #fca5a5;
+}
+
+.th-number,
+.th-literal {
+  color: #7dd3fc;
+}
+
+.th-function,
+.th-type {
+  color: #6ee7b7;
+}
+
+.th-tag {
+  color: #7dd3fc;
+}
+
+.th-operator,
+.th-meta {
+  color: #8b93a1;
+}
+
+.th-variable {
+  color: #fde68a;
+}
+
+.th-comment {
+  color: #868d9c;
+  font-style: italic;
 }
 
 /* The live preview renders the user's (unstyled) DOM. Give it sensible defaults. */
@@ -92,8 +127,9 @@
 }
 
 /* Long-form chapter text: reads like a page from a programming book. */
+/* Long-form text. Its width comes from <ArticleColumn width="text">. */
 .lesson {
-  @apply text-muted max-w-[68ch] text-[17px]/[1.75];
+  @apply text-muted text-[18px]/[1.75];
 }
 
 .lesson h2 {
@@ -102,6 +138,12 @@
 
 .lesson h3 {
   @apply text-ink mt-8 mb-2 text-lg font-semibold;
+}
+
+/* Links to a heading land below the sticky header, not under it. */
+.lesson h2,
+.lesson h3 {
+  @apply scroll-mt-20;
 }
 
 .lesson p + p,
@@ -134,7 +176,23 @@
 }
 
 .lesson :not(pre) > code {
-  @apply bg-panel-2 text-ink rounded-sm px-1.5 py-0.5 font-mono text-[0.85em];
+  @apply bg-panel-2 text-ink rounded-sm px-1.5 py-0.5 font-mono text-[0.85em] wrap-anywhere;
+}
+
+.lesson table {
+  @apply border-line w-full border-collapse overflow-hidden rounded-lg border text-[15px]/snug;
+}
+
+.lesson th {
+  @apply bg-panel-2 text-ink border-line border-b px-3 py-2 text-left font-semibold;
+}
+
+.lesson td {
+  @apply border-line border-b px-3 py-2 align-top;
+}
+
+.lesson tr:last-child td {
+  @apply border-b-0;
 }
 
 .lesson blockquote {
@@ -165,6 +223,7 @@
 
 /* Nodes draw their own border; the wrapper should not add one. */
 .fiber-canvas .react-flow__node-fiber,
+.fiber-canvas .react-flow__node-walkFiber,
 .fiber-canvas .react-flow__node-treeLabel {
   @apply rounded-lg border-0 bg-transparent p-0;
 }

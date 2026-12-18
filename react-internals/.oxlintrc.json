@@ -46,7 +46,7 @@
     "jsx-a11y/no-static-element-interactions": "off",
     "better-tailwindcss/no-unknown-classes": [
       "error",
-      { "ignore": ["^sandbox-preview$", "^prose-step$", "^lesson$", "^fiber-canvas$"] }
+      { "ignore": ["^sandbox-preview$", "^prose-step$", "^lesson$", "^fiber-canvas$", "^th-"] }
     ],
     "better-tailwindcss/no-conflicting-classes": "error",
     "better-tailwindcss/no-duplicate-classes": "error",

@@ -26,7 +26,8 @@ export interface Chapter {
   number: string;
   title: string;
   short: string;
-  blurb: string;
+  /** One sentence under the chapter title: what the chapter covers. */
+  lead: string;
   phases: PipelinePhase[];
 }
 
@@ -37,7 +38,7 @@ export const CHAPTERS: Chapter[] = [
     number: "00",
     title: "The big picture",
     short: "Map",
-    blurb: "What happens after setState, in six steps.",
+    lead: "What happens after setState, in six steps.",
     phases: ["trigger", "schedule", "render", "commit", "paint", "passive"],
   },
   {
@@ -46,7 +47,7 @@ export const CHAPTERS: Chapter[] = [
     number: "01",
     title: "Why React works this way",
     short: "The React way",
-    blurb: "UI as a function of state, and what that choice costs.",
+    lead: "UI as a function of state: why React re-renders so much, and why your state lives outside your components.",
     phases: ["trigger", "render"],
   },
   {
@@ -55,7 +56,7 @@ export const CHAPTERS: Chapter[] = [
     number: "02",
     title: "JSX is just function calls",
     short: "JSX",
-    blurb: "Tags become function calls that return plain objects.",
+    lead: "Why we describe UI instead of building it step by step, and what that description turns into.",
     phases: ["trigger"],
   },
   {
@@ -64,7 +65,7 @@ export const CHAPTERS: Chapter[] = [
     number: "03",
     title: "What a fiber is",
     short: "Fibers",
-    blurb: "React's long-lived record of each component, tag and piece of text.",
+    lead: "What React keeps for every component, tag and piece of text.",
     phases: ["render"],
   },
   {
@@ -73,7 +74,7 @@ export const CHAPTERS: Chapter[] = [
     number: "04",
     title: "Two trees and one pointer",
     short: "Trees",
-    blurb: "How fibers link up, how React walks them, and the draft tree.",
+    lead: "How fibers link into a tree, how React walks it, and which fibers survive a render.",
     phases: ["render", "commit"],
   },
   {
@@ -82,7 +83,7 @@ export const CHAPTERS: Chapter[] = [
     number: "05",
     title: "Mount, update, unmount",
     short: "Lifecycle",
-    blurb: "The three moments of a component, and the phase each method runs in.",
+    lead: "Class methods and effects, and which phase of React each one runs in.",
     phases: ["render", "commit", "passive"],
   },
   {
@@ -91,7 +92,7 @@ export const CHAPTERS: Chapter[] = [
     number: "06",
     title: "Hooks are a linked list",
     short: "Hooks",
-    blurb: "Where hook state lives, and why the order of calls matters.",
+    lead: "Where hook state lives, and why the order of calls matters.",
     phases: ["render"],
   },
   {
@@ -100,7 +101,7 @@ export const CHAPTERS: Chapter[] = [
     number: "07",
     title: "The dispatcher and updates",
     short: "Dispatcher",
-    blurb: "How useState reaches React, and what setState really does.",
+    lead: "How a call to useState reaches React, and what setState really does.",
     phases: ["trigger", "render"],
   },
   {
@@ -109,7 +110,7 @@ export const CHAPTERS: Chapter[] = [
     number: "08",
     title: "The lab: step through a render",
     short: "Lab",
-    blurb: "Click a button, then walk through every phase.",
+    lead: "Click a button, then walk through every phase.",
     phases: ["trigger", "schedule", "render", "commit", "paint", "passive"],
   },
   {
@@ -118,7 +119,7 @@ export const CHAPTERS: Chapter[] = [
     number: "09",
     title: "Real fibers",
     short: "Real",
-    blurb: "The same trees, read out of the real React 19.",
+    lead: "The same trees, read straight out of the real React 19.",
     phases: ["render", "commit"],
   },
 ];

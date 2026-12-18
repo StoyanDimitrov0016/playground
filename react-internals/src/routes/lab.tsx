@@ -1,7 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 
 import { LabWorkbench } from "~/features/lab/lab-workbench";
-import { LabPending } from "~/features/shell/route-states";
+import { LabPending } from "~/features/lab/lab-pending";
 import { DEFAULT_SCENARIO_ID, findScenario } from "~/sandbox/scenarios";
 
 interface LabSearch {

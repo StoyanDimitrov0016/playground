@@ -12,10 +12,7 @@ export const Route = createFileRoute("/fiber-trees")({
 
 function FiberTreesPage() {
   return (
-    <ChapterLayout
-      to="/fiber-trees"
-      lead="How fibers link into a tree, how React walks it, and which fibers survive a render."
-    >
+    <ChapterLayout to="/fiber-trees">
       <Lesson
         source={lesson}
         widgets={{

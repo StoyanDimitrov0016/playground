@@ -12,7 +12,7 @@ export const Route = createFileRoute("/hooks")({
 
 function HooksPage() {
   return (
-    <ChapterLayout to="/hooks" lead="Where hook state lives, and why the order of calls matters.">
+    <ChapterLayout to="/hooks">
       <Lesson
         source={lesson}
         widgets={{ "linked-list": <LinkedListExamples />, "hook-order": <HookOrderDemo /> }}

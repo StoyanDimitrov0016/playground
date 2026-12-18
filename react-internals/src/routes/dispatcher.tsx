@@ -13,10 +13,7 @@ export const Route = createFileRoute("/dispatcher")({
 
 function DispatcherPage() {
   return (
-    <ChapterLayout
-      to="/dispatcher"
-      lead="How a call to useState reaches React, and what setState really does."
-    >
+    <ChapterLayout to="/dispatcher">
       <Lesson
         source={lesson}
         widgets={{

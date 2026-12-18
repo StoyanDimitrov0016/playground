@@ -11,7 +11,7 @@ export const Route = createFileRoute("/fibers")({
 
 function FibersPage() {
   return (
-    <ChapterLayout to="/fibers" lead="What React keeps for every component, tag and piece of text.">
+    <ChapterLayout to="/fibers">
       <Lesson
         source={lesson}
         widgets={{

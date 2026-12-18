@@ -2,74 +2,94 @@ import { Link, useLocation, useRouter, type ErrorComponentProps } from "@tanstac
 import { RotateCcw } from "lucide-react";
 
 import { CHAPTERS } from "~/content/chapters";
+import { ChapterLayout } from "~/features/chapters/chapter-layout";
 import { ArticleColumn, ArticlePage } from "~/ui/article";
 import { Button, buttonVariants } from "~/ui/button";
 import { Skeleton } from "~/ui/skeleton";
 
-const TEXT_LINES = ["w-full", "w-11/12", "w-5/6", "w-4/5"];
-const SCENARIO_CHIPS = ["w-32", "w-20", "w-28", "w-36", "w-32", "w-36", "w-28"].map(
-  (width, index) => ({ id: `chip-${index}`, width }),
-);
+/** A lesson's opening as skeleton bars: a heading, two paragraphs, a code block, a paragraph. */
+const LESSON_SHAPE: Array<{ id: string; kind: "heading" | "text" | "code"; lines: string[] }> = [
+  { id: "heading", kind: "heading", lines: ["w-2/3"] },
+  { id: "first", kind: "text", lines: ["w-full", "w-11/12", "w-3/5"] },
+  { id: "second", kind: "text", lines: ["w-full", "w-5/6"] },
+  { id: "code", kind: "code", lines: [] },
+  { id: "third", kind: "text", lines: ["w-11/12", "w-full", "w-2/5"] },
+];
+
+interface SkeletonLineProps {
+  width: string;
+}
 
 /**
- * Shown while a chapter's code loads, and as the server's placeholder for client-only chapters.
- * The heading is real (the chapter is known from the URL); only the body is a skeleton.
+ * One line of text at the line height of its parent, so bars sit where words would. Spans only:
+ * a <div> inside <p> or <h2> is invalid HTML, and the parser would close the paragraph early.
  */
-export function ChapterPending() {
-  const pathname = useLocation({ select: (location) => location.pathname });
-  const chapter = CHAPTERS.find((candidate) => candidate.to === pathname) ?? null;
-
+function SkeletonLine({ width }: SkeletonLineProps) {
   return (
-    <ArticlePage>
-      <ArticleColumn>
-        <header>
-          {chapter ? (
-            <>
-              <p className="text-faint font-mono text-xs">{chapter.number} · loading</p>
-              <h1 className="text-ink mt-2 text-4xl font-semibold tracking-tight">
-                {chapter.title}
-              </h1>
-            </>
-          ) : (
-            <>
-              <Skeleton className="h-3 w-24" />
-              <Skeleton className="mt-3 h-9 w-3/4" />
-            </>
-          )}
-          <Skeleton className="mt-4 h-5 w-5/6" />
-        </header>
-      </ArticleColumn>
-
-      <ArticleColumn className="flex flex-col gap-3">
-        {TEXT_LINES.map((width) => (
-          <Skeleton key={width} className={`h-4 ${width}`} />
-        ))}
-      </ArticleColumn>
-
-      <ArticleColumn width="wide">
-        <Skeleton className="h-80 w-full rounded-xl" />
-      </ArticleColumn>
-      <output className="sr-only">Loading the chapter…</output>
-    </ArticlePage>
+    <span className="flex h-lh items-center">
+      <span
+        data-slot="skeleton"
+        className={`bg-muted block h-[0.6em] animate-pulse rounded-md ${width}`}
+      />
+    </span>
   );
 }
 
-/** The lab's placeholder: its toolbar, the stepper and the two-column workbench. */
-export function LabPending() {
+/** Lesson text as skeleton bars, laid out by the same `.lesson` styles as the real text. */
+function LessonSkeleton() {
   return (
-    <div className="mx-auto flex w-full max-w-[1600px] flex-col gap-4 px-4 py-6">
-      <div className="flex flex-wrap gap-1.5">
-        {SCENARIO_CHIPS.map((chip) => (
-          <Skeleton key={chip.id} className={`h-7 ${chip.width}`} />
-        ))}
-      </div>
-      <Skeleton className="h-24 w-full rounded-xl" />
-      <div className="grid gap-4 lg:grid-cols-[minmax(20rem,1fr)_minmax(0,2fr)]">
-        <Skeleton className="h-[480px] rounded-xl" />
-        <Skeleton className="h-[480px] rounded-xl" />
-      </div>
-      <output className="sr-only">Loading the lab…</output>
-    </div>
+    <article aria-hidden className="flex flex-col">
+      <ArticleColumn>
+        <div className="lesson">
+          {LESSON_SHAPE.map((block) => {
+            if (block.kind === "heading") {
+              return (
+                <h2 key={block.id}>
+                  <SkeletonLine width={block.lines[0] ?? "w-1/2"} />
+                </h2>
+              );
+            }
+
+            if (block.kind === "code") {
+              return <Skeleton key={block.id} className="my-5 h-44 rounded-xl" />;
+            }
+
+            return (
+              <p key={block.id}>
+                {block.lines.map((width) => (
+                  <SkeletonLine key={width} width={width} />
+                ))}
+              </p>
+            );
+          })}
+        </div>
+      </ArticleColumn>
+    </article>
+  );
+}
+
+/**
+ * Shown while a chapter's code loads, and as the server's placeholder for client-only chapters.
+ * It is the real chapter frame (title, lead, previous and next) around a skeleton of the lesson.
+ */
+export function ChapterPending() {
+  const pathname = useLocation({ select: (location) => location.pathname });
+  const chapter =
+    CHAPTERS.find((candidate) => candidate.to === pathname && candidate.to !== "/") ?? null;
+
+  return (
+    <>
+      {chapter ? (
+        <ChapterLayout to={chapter.to}>
+          <LessonSkeleton />
+        </ChapterLayout>
+      ) : (
+        <ArticlePage>
+          <LessonSkeleton />
+        </ArticlePage>
+      )}
+      <output className="sr-only">Loading the chapter…</output>
+    </>
   );
 }
 

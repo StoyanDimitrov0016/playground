@@ -11,10 +11,7 @@ export const Route = createFileRoute("/lifecycle")({
 
 function LifecyclePage() {
   return (
-    <ChapterLayout
-      to="/lifecycle"
-      lead="Class methods and effects, and which phase of React each one runs in."
-    >
+    <ChapterLayout to="/lifecycle">
       <Lesson source={lesson} widgets={{ lifecycle: <LifecycleDemo /> }} />
     </ChapterLayout>
   );

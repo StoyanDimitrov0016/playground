@@ -7,12 +7,11 @@ import { ArticleColumn, ArticlePage } from "~/ui/article";
 
 export interface ChapterLayoutProps {
   to: Chapter["to"];
-  lead: ReactNode;
   children: ReactNode;
 }
 
 /** Shared frame for every chapter: where you are, what it covers, and the way back/forward. */
-export function ChapterLayout({ to, lead, children }: ChapterLayoutProps) {
+export function ChapterLayout({ to, children }: ChapterLayoutProps) {
   const index = CHAPTERS.findIndex((chapter) => chapter.to === to);
   const chapter = CHAPTERS[index] ?? null;
   const previous = CHAPTERS[index - 1] ?? null;
@@ -33,7 +32,7 @@ export function ChapterLayout({ to, lead, children }: ChapterLayoutProps) {
             </Link>
           </p>
           <h1 className="text-ink mt-2 text-4xl font-semibold tracking-tight">{chapter.title}</h1>
-          <div className="text-muted-foreground mt-3 text-lg">{lead}</div>
+          <p className="text-muted-foreground mt-3 text-lg">{chapter.lead}</p>
         </header>
       </ArticleColumn>
 

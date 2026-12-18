@@ -24,7 +24,8 @@ How lessons and widgets are put together, and the decisions behind them.
 - Route states live in `src/features/shell/route-states.tsx` and are the router's defaults:
   a chapter skeleton (also the server's placeholder for `ssr: false` routes), an error screen
   with Try again, and the 404. A route with a different shape (the lab) sets its own
-  `pendingComponent`.
+  `pendingComponent`. Skeletons reuse the real layout and classes, so nothing moves when the page
+  arrives.
 - shadcn's color variables (`--background`, `--muted-foreground`, ...) hold the app's palette, in
   `src/styles/app.css`. Muted text is `text-muted-foreground`.
 

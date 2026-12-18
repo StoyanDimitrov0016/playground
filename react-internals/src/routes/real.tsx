@@ -12,7 +12,7 @@ export const Route = createFileRoute("/real")({
 
 function RealPage() {
   return (
-    <ChapterLayout to="/real" lead="The same trees, read straight out of the real React 19.">
+    <ChapterLayout to="/real">
       <Lesson source={lesson} widgets={{ real: <RealFibersView /> }} />
     </ChapterLayout>
   );

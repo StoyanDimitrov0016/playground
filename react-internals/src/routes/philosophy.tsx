@@ -11,10 +11,7 @@ export const Route = createFileRoute("/philosophy")({
 
 function PhilosophyPage() {
   return (
-    <ChapterLayout
-      to="/philosophy"
-      lead="UI as a function of state: why React re-renders so much, and why your state lives outside your components."
-    >
+    <ChapterLayout to="/philosophy">
       <Lesson source={lesson} widgets={{ rerender: <RerenderDemo /> }} />
     </ChapterLayout>
   );

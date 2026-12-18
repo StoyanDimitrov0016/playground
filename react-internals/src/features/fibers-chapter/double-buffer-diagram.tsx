@@ -6,6 +6,26 @@ import { cn } from "~/ui/cn";
 
 type Stage = "idle" | "rendering" | "committed";
 
+const BUTTON_LABELS: Array<{ stage: Stage; label: string }> = [
+  { stage: "idle", label: "setState → render" },
+  { stage: "rendering", label: "commit" },
+  { stage: "committed", label: "done, again" },
+];
+
+interface RoleOfOptions {
+  isCurrent: boolean;
+  isWorkInProgress: boolean;
+}
+
+/** What a tree is right now: the one on screen, the one being built, or the spare. */
+function roleOf({ isCurrent, isWorkInProgress }: RoleOfOptions): string {
+  if (isWorkInProgress) {
+    return "work-in-progress";
+  }
+
+  return isCurrent ? "current" : "alternate";
+}
+
 const STAGE_TEXT: Record<Stage, string> = {
   idle: "Tree A is on screen. Tree B is the alternate from a previous render, or does not exist yet.",
   rendering:
@@ -24,7 +44,7 @@ function TreeBox({ name, role, highlighted }: TreeBoxProps) {
   return (
     <div
       className={cn(
-        "flex w-44 flex-col items-center gap-1 rounded-xl border p-4 transition-colors",
+        "flex w-full flex-col items-center gap-1 rounded-xl border p-4 text-center transition-colors",
         highlighted ? "border-pkg-reconciler bg-pkg-reconciler/10" : "border-line bg-panel-2",
       )}
     >
@@ -39,8 +59,6 @@ function TreeBox({ name, role, highlighted }: TreeBoxProps) {
 export function DoubleBufferDiagram() {
   const [stage, setStage] = useState<Stage>("idle");
   const [currentIsA, setCurrentIsA] = useState(true);
-  const left = currentIsA ? "current" : "alternate";
-  const right = currentIsA ? "alternate" : "current";
 
   const advance = (): void => {
     if (stage === "idle") {
@@ -65,34 +83,51 @@ export function DoubleBufferDiagram() {
         <div className="border-pkg-dom/40 bg-pkg-dom/10 text-pkg-dom rounded-lg border px-3 py-1.5 font-mono text-xs">
           FiberRoot (the container)
         </div>
-        <motion.div
-          className="text-pkg-reconciler font-mono text-[11px]"
-          animate={{ x: currentIsA ? -110 : 110 }}
-          transition={{ type: "spring", stiffness: 200, damping: 20 }}
-        >
-          root.current ↓
-        </motion.div>
-        <div className="flex gap-16">
-          <TreeBox
-            name="A"
-            role={stage === "rendering" && !currentIsA ? "work-in-progress" : left}
-            highlighted={stage === "rendering" && !currentIsA}
-          />
-          <TreeBox
-            name="B"
-            role={stage === "rendering" && currentIsA ? "work-in-progress" : right}
-            highlighted={stage === "rendering" && currentIsA}
-          />
+        {/* Each tree has a slot for the pointer; Motion slides it between the slots. */}
+        <div className="grid w-full max-w-md grid-cols-2 gap-6 sm:gap-16">
+          {(["A", "B"] as const).map((name) => {
+            const isCurrent = (name === "A") === currentIsA;
+            const isWorkInProgress = stage === "rendering" && !isCurrent;
+
+            return (
+              <div key={name} className="flex flex-col items-center gap-2">
+                <div className="flex h-4 items-center">
+                  {isCurrent ? (
+                    <motion.span
+                      layoutId="root-current"
+                      className="text-pkg-reconciler font-mono text-[11px]"
+                      transition={{ type: "spring", stiffness: 200, damping: 20 }}
+                    >
+                      root.current ↓
+                    </motion.span>
+                  ) : null}
+                </div>
+                <TreeBox
+                  name={name}
+                  role={roleOf({ isCurrent, isWorkInProgress })}
+                  highlighted={isWorkInProgress}
+                />
+              </div>
+            );
+          })}
         </div>
         <div className="text-faint font-mono text-[11px]">
           A.alternate === B · B.alternate === A
         </div>
       </div>
-      <div className="flex items-center gap-3">
-        <Button variant="solid" onClick={advance}>
-          {stage === "idle" ? "setState → render" : null}
-          {stage === "rendering" ? "commit" : null}
-          {stage === "committed" ? "done, again" : null}
+      {/* Fixed height: the three captions differ in length, and the page must not jump. */}
+      <div className="flex min-h-16 items-center gap-3">
+        {/* All three labels share one cell, so the button is as wide as the longest one. */}
+        <Button variant="solid" className="grid shrink-0 justify-items-center" onClick={advance}>
+          {BUTTON_LABELS.map((item) => (
+            <span
+              key={item.stage}
+              aria-hidden={item.stage !== stage}
+              className={cn("col-start-1 row-start-1", item.stage !== stage && "invisible")}
+            >
+              {item.label}
+            </span>
+          ))}
         </Button>
         <figcaption className="text-muted text-sm">{STAGE_TEXT[stage]}</figcaption>
       </div>

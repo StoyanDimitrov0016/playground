@@ -4,7 +4,9 @@ export interface TreeNode {
   id: number;
   fiber: FiberSnapshot;
   depth: number;
+  /** Left edge. */
   x: number;
+  width: number;
   y: number;
   parentId: number | null;
 }
@@ -24,7 +26,8 @@ export interface TreeLayout {
 export interface LayoutFiberTreeOptions {
   fibers: Record<number, FiberSnapshot>;
   rootId: number | null;
-  nodeWidth: number;
+  /** Text fibers can be narrower than components, so each fiber gets its own width. */
+  widthOf: (fiber: FiberSnapshot) => number;
   nodeHeight: number;
   gapX: number;
   gapY: number;
@@ -57,7 +60,7 @@ export function childrenOf(
 export function layoutFiberTree({
   fibers,
   rootId,
-  nodeWidth,
+  widthOf,
   nodeHeight,
   gapX,
   gapY,
@@ -74,15 +77,18 @@ export function layoutFiberTree({
   let nextLeafX = 0;
   let maxDepth = 0;
 
+  /** Places a fiber and its subtree; returns the fiber's horizontal center. */
   const place = (fiber: FiberSnapshot, depth: number, parentId: number | null): number => {
     visited.add(fiber.id);
     maxDepth = Math.max(maxDepth, depth);
 
+    const width = widthOf(fiber);
     const node: TreeNode = {
       id: fiber.id,
       fiber,
       depth,
       x: 0,
+      width,
       y: depth * (nodeHeight + gapY),
       parentId,
     };
@@ -96,26 +102,30 @@ export function layoutFiberTree({
 
     if (children.length === 0) {
       node.x = nextLeafX;
-      nextLeafX += nodeWidth + gapX;
+      nextLeafX += width + gapX;
 
-      return node.x;
+      return node.x + width / 2;
     }
 
-    const xs = children.map((child) => place(child, depth + 1, fiber.id));
-    const first = xs[0] ?? 0;
-    const last = xs.at(-1) ?? first;
+    const centers = children.map((child) => place(child, depth + 1, fiber.id));
+    const first = centers[0] ?? 0;
+    const last = centers.at(-1) ?? first;
+    const center = (first + last) / 2;
 
-    node.x = (first + last) / 2;
+    node.x = center - width / 2;
 
-    return node.x;
+    return center;
   };
 
   place(root, 0, null);
 
+  const left = Math.min(...nodes.map((node) => node.x));
+  const right = Math.max(...nodes.map((node) => node.x + node.width));
+
   return {
     nodes,
     edges,
-    width: Math.max(nextLeafX - gapX, nodeWidth),
+    width: right - left,
     height: (maxDepth + 1) * (nodeHeight + gapY) - gapY,
   };
 }

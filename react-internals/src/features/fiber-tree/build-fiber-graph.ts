@@ -1,10 +1,11 @@
 import type { Edge, Node } from "@xyflow/react";
 
-import type { FiberSnapshot } from "~/engine";
+import { HostText, type FiberSnapshot } from "~/engine";
 
 import { layoutFiberTree, reachableIds } from "./layout-fiber-tree";
 
 export const FIBER_NODE_WIDTH = 136;
+const TEXT_NODE_WIDTH = 100;
 export const FIBER_NODE_HEIGHT = 46;
 
 const GAP_X = 18;
@@ -118,7 +119,7 @@ export function buildFiberGraph({
     const layout = layoutFiberTree({
       fibers,
       rootId: tree.rootId,
-      nodeWidth: FIBER_NODE_WIDTH,
+      widthOf: (fiber) => (fiber.tag === HostText ? TEXT_NODE_WIDTH : FIBER_NODE_WIDTH),
       nodeHeight: FIBER_NODE_HEIGHT,
       gapX: GAP_X,
       gapY: GAP_Y,
@@ -148,7 +149,7 @@ export function buildFiberGraph({
         id: key,
         type: "fiber",
         position: { x: item.x, y: offsetY + LABEL_HEIGHT + item.y },
-        width: FIBER_NODE_WIDTH,
+        width: item.width,
         height: FIBER_NODE_HEIGHT,
         draggable: false,
         data: {

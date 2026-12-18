@@ -6,10 +6,10 @@ import type { FiberSnapshot } from "~/engine";
 import { cn } from "~/ui/cn";
 import { Popover, PopoverAnchor, PopoverClose, PopoverContent } from "~/ui/popover";
 
+import { FitOnChange } from "./fit-on-change";
 import { buildFiberGraph, parseNodeKey, type TreeSide } from "./build-fiber-graph";
 import { FiberNode } from "./fiber-node";
 import { TreeLabelNode } from "./tree-label-node";
-import { useFitOnNewTree } from "./use-fit-on-new-tree";
 import { useNodeAnchor } from "./use-node-anchor";
 
 const NODE_TYPES: NodeTypes = { fiber: FiberNode, treeLabel: TreeLabelNode };
@@ -56,7 +56,6 @@ export function FiberCanvas({
     selectedKey,
     hoveredKey,
   });
-  const { onInit } = useFitOnNewTree({ signal: graph.shapeKey });
   const selected = !selectedKey ? null : parseNodeKey(selectedKey);
   const selectedFiber = !selected ? null : (fibers[selected.fiberId] ?? null);
 
@@ -66,7 +65,6 @@ export function FiberCanvas({
         nodes={graph.nodes}
         edges={graph.edges}
         nodeTypes={NODE_TYPES}
-        onInit={onInit}
         onNodeClick={(_, node) => {
           if (node.type === "fiber") {
             onSelectKey(node.id === selectedKey ? null : node.id);
@@ -82,12 +80,11 @@ export function FiberCanvas({
         preventScrolling={false}
         minZoom={0.3}
         maxZoom={1.6}
-        fitView
-        fitViewOptions={{ padding: 0.15, maxZoom: 1 }}
         proOptions={{ hideAttribution: true }}
       >
         <Background variant={BackgroundVariant.Dots} gap={22} size={1.2} />
         <Controls showInteractive={false} position="bottom-right" />
+        <FitOnChange shapeKey={graph.shapeKey} />
       </ReactFlow>
 
       <Popover

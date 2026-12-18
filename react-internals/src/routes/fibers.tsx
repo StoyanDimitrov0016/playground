@@ -3,8 +3,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import lesson from "~/content/lessons/fibers.md?raw";
 import { ChapterLayout } from "~/features/chapters/chapter-layout";
 import { Lesson } from "~/features/chapters/lesson";
-import { DoubleBufferDiagram } from "~/features/fibers-chapter/double-buffer-diagram";
-import { PointerDiagram } from "~/features/fibers-chapter/pointer-diagram";
+import { FiberCatalog } from "~/features/fibers-chapter/fiber-catalog";
 
 export const Route = createFileRoute("/fibers")({
   component: FibersPage,
@@ -12,10 +11,12 @@ export const Route = createFileRoute("/fibers")({
 
 function FibersPage() {
   return (
-    <ChapterLayout to="/fibers" lead="How React remembers your components between renders.">
+    <ChapterLayout to="/fibers" lead="What React keeps for every component, tag and piece of text.">
       <Lesson
         source={lesson}
-        widgets={{ pointers: <PointerDiagram />, "double-buffer": <DoubleBufferDiagram /> }}
+        widgets={{
+          catalog: <FiberCatalog />,
+        }}
       />
     </ChapterLayout>
   );

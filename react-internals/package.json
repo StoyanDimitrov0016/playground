@@ -14,20 +14,23 @@
     "check": "pnpm typecheck && pnpm lint && pnpm format:check"
   },
   "dependencies": {
+    "@base-ui/react": "^1.9.0",
+    "@fontsource-variable/geist": "^5.3.1",
     "@tanstack/highlight": "^1.2.12",
     "@tanstack/markdown": "^1.2.2",
     "@tanstack/react-hotkeys": "^1.0.0",
     "@tanstack/react-router": "^1.171.0",
     "@tanstack/react-start": "^1.170.1",
     "@xyflow/react": "^13.1.0",
-    "clsx": "^2.1.1",
-    "lucide-react": "^1.93.0",
+    "class-variance-authority": "^0.7.1",
+    "cn": "^0.5.2",
+    "lucide-react": "^1.94.0",
     "motion": "^15.0.3",
-    "radix-ui": "^1.9.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
+    "shadcn": "^4.24.1",
     "sucrase": "^3.35.1",
-    "tailwind-merge": "^3.7.3"
+    "tw-animate-css": "^1.5.0"
   },
   "devDependencies": {
     "@babel/core": "^8.1.8",

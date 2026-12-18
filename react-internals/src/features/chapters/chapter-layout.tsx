@@ -33,7 +33,7 @@ export function ChapterLayout({ to, lead, children }: ChapterLayoutProps) {
             </Link>
           </p>
           <h1 className="text-ink mt-2 text-4xl font-semibold tracking-tight">{chapter.title}</h1>
-          <div className="text-muted mt-3 text-lg">{lead}</div>
+          <div className="text-muted-foreground mt-3 text-lg">{lead}</div>
         </header>
       </ArticleColumn>
 
@@ -42,14 +42,20 @@ export function ChapterLayout({ to, lead, children }: ChapterLayoutProps) {
       <ArticleColumn>
         <nav className="border-line flex items-center justify-between border-t pt-6 text-sm">
           {previous ? (
-            <Link to={previous.to} className="text-muted hover:text-ink flex items-center gap-1">
+            <Link
+              to={previous.to}
+              className="text-muted-foreground hover:text-ink flex items-center gap-1"
+            >
               <ArrowLeft className="size-4" /> {previous.title}
             </Link>
           ) : (
             <span />
           )}
           {next ? (
-            <Link to={next.to} className="text-muted hover:text-ink flex items-center gap-1">
+            <Link
+              to={next.to}
+              className="text-muted-foreground hover:text-ink flex items-center gap-1"
+            >
               {next.title} <ArrowRight className="size-4" />
             </Link>
           ) : null}

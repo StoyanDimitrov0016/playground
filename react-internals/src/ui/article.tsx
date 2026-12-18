@@ -10,9 +10,9 @@ export interface ArticlePageProps {
 /** The frame for every reading page: centered, with room for wide figures. */
 export function ArticlePage({ className, children }: ArticlePageProps) {
   return (
-    <main className={cn("mx-auto flex w-full max-w-6xl flex-col gap-10 px-4 py-12", className)}>
+    <div className={cn("mx-auto flex w-full max-w-6xl flex-col gap-10 px-4 py-12", className)}>
       {children}
-    </main>
+    </div>
   );
 }
 

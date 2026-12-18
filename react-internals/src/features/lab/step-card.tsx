@@ -44,7 +44,9 @@ export function StepCard({ step, total }: StepCardProps) {
           <span
             className={cn(
               "rounded-full border px-2 py-px text-[11px]",
-              step.tone === "error" ? "border-red-500/60 text-red-300" : "border-line text-muted",
+              step.tone === "error"
+                ? "border-red-500/60 text-red-300"
+                : "border-line text-muted-foreground",
             )}
           >
             {tone}

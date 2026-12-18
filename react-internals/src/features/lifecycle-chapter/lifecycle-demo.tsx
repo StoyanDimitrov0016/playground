@@ -1,4 +1,4 @@
-import { StrictMode, useEffect, useRef, useState, type ReactNode } from "react";
+import { StrictMode, useEffect, useId, useRef, useState, type ReactNode } from "react";
 
 import { Button } from "~/ui/button";
 import { cn } from "~/ui/cn";
@@ -34,6 +34,7 @@ export function LifecycleDemo() {
   const [broken, setBroken] = useState(false);
   const [generation, setGeneration] = useState(0);
   const [strict, setStrict] = useState(false);
+  const strictId = useId();
   const listRef = useRef<HTMLOListElement>(null);
 
   useEffect(() => {
@@ -69,31 +70,47 @@ export function LifecycleDemo() {
     <figure className="border-line bg-panel flex flex-col gap-4 rounded-xl border p-4">
       <div className="flex flex-wrap items-center gap-2">
         <Button
-          variant="solid"
+          size="xs"
+          variant="default"
           disabled={mounted}
           onClick={() => act("mount", () => setMounted(true))}
         >
           Mount
         </Button>
         <Button
+          size="xs"
+          variant="ghost"
           disabled={!mounted || broken}
           onClick={() => act("update the label prop", () => setLabel((value) => value + 1))}
         >
           Update
         </Button>
-        <Button disabled={!mounted} onClick={() => act("unmount", () => setMounted(false))}>
+        <Button
+          size="xs"
+          variant="ghost"
+          disabled={!mounted}
+          onClick={() => act("unmount", () => setMounted(false))}
+        >
           Unmount
         </Button>
         <Button
+          size="xs"
+          variant="ghost"
           disabled={!mounted || broken}
           onClick={() => act("make ClassChild throw", () => setBroken(true))}
         >
           Throw an error
         </Button>
-        <Switch checked={strict} onCheckedChange={changeStrict} className="ml-auto">
+        <label
+          htmlFor={strictId}
+          className="text-muted-foreground ml-auto flex items-center gap-2 text-sm"
+        >
+          <Switch id={strictId} checked={strict} onCheckedChange={changeStrict} />
           StrictMode
-        </Switch>
-        <Button onClick={reset}>Reset</Button>
+        </label>
+        <Button size="xs" variant="ghost" onClick={reset}>
+          Reset
+        </Button>
       </div>
 
       <div className="border-line bg-surface flex min-h-20 flex-col justify-center gap-1 rounded-lg border px-3 py-2">
@@ -147,7 +164,7 @@ export function LifecycleDemo() {
         ))}
       </ol>
 
-      <figcaption className="text-muted text-sm">
+      <figcaption className="text-muted-foreground text-sm">
         Real components in their own React 19 root. Turn on StrictMode to see what development
         builds add: every render-phase call twice, and every effect mounted, cleaned up and mounted
         again.

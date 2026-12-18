@@ -78,7 +78,7 @@ function TreeButton({ fiber, selected, onSelect }: TreeButtonProps) {
       style={{ paddingLeft: `${0.5 + fiber.depth * 0.9}rem` }}
       className={cn(
         "block w-full truncate rounded-md py-1 pr-2 text-left font-mono text-xs transition-colors",
-        selected ? "bg-panel-2 text-ink" : "text-muted hover:text-ink",
+        selected ? "bg-panel-2 text-ink" : "text-muted-foreground hover:text-ink",
       )}
     >
       {fiber.label}

@@ -31,7 +31,7 @@ export function RealFibersView() {
           <div ref={containerRef} className="sandbox-preview bg-surface rounded-lg p-4" />
           {real.error ? <p className="mt-2 font-mono text-xs text-red-300">{real.error}</p> : null}
           {real.logs.length > 0 ? (
-            <ol className="border-line text-muted mt-3 max-h-40 overflow-auto border-t pt-2 font-mono text-[11px]">
+            <ol className="border-line text-muted-foreground mt-3 max-h-40 overflow-auto border-t pt-2 font-mono text-[11px]">
               {real.logs.map((line, index) => (
                 // oxlint-disable-next-line react/no-array-index-key -- append-only log
                 <li key={index}>› {line}</li>

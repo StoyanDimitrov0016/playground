@@ -4,7 +4,7 @@ import { useRef, useState, type ReactNode } from "react";
 
 import type { FiberSnapshot } from "~/engine";
 import { cn } from "~/ui/cn";
-import { Popover, PopoverAnchor, PopoverClose, PopoverContent } from "~/ui/popover";
+import { Popover, PopoverClose, PopoverContent } from "~/ui/popover";
 
 import { FitOnChange } from "./fit-on-change";
 import { buildFiberGraph, parseNodeKey, type TreeSide } from "./build-fiber-graph";
@@ -95,13 +95,12 @@ export function FiberCanvas({
           }
         }}
       >
-        <PopoverAnchor virtualRef={anchorRef} />
         {selectedFiber && selected ? (
           <PopoverContent
             side="right"
             align="start"
-            updatePositionStrategy="always"
-            onOpenAutoFocus={(event) => event.preventDefault()}
+            anchor={() => anchorRef.current}
+            initialFocus={false}
           >
             <header className="border-line flex items-center gap-2 border-b px-4 py-2.5">
               <span className="text-ink font-mono text-sm font-medium">{selectedFiber.name}</span>

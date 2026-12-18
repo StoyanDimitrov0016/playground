@@ -26,7 +26,7 @@ export function LabDetails({ session, steps, step, cursor, snapshot, compiled }:
       defaultValue="steps"
       className="border-line bg-panel flex h-[min(28rem,70dvh)] flex-col rounded-xl border"
     >
-      <TabsList>
+      <TabsList variant="line">
         <TabsTrigger value="steps">Every step</TabsTrigger>
         <TabsTrigger value="runtime">Queues &amp; lanes</TabsTrigger>
         <TabsTrigger value="compiled">Compiled code</TabsTrigger>
@@ -34,14 +34,16 @@ export function LabDetails({ session, steps, step, cursor, snapshot, compiled }:
 
       <TabsContent
         value="steps"
-        className="grid min-h-0 flex-1 gap-4 p-4 data-[state=inactive]:hidden lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]"
+        className="grid min-h-0 flex-1 gap-4 p-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]"
       >
         <div className="flex min-h-0 flex-col gap-3 overflow-auto">
           <div className="flex items-center gap-2">
-            <Button onClick={session.prev} disabled={cursor <= 0}>
+            <Button size="xs" variant="ghost" onClick={session.prev} disabled={cursor <= 0}>
               ← one step
             </Button>
-            <Button onClick={session.next}>one step →</Button>
+            <Button size="xs" variant="ghost" onClick={session.next}>
+              one step →
+            </Button>
             <span className="text-faint text-xs">Shift + ← →</span>
           </div>
           <StepCard step={step} total={steps.length} />

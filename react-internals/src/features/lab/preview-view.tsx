@@ -26,7 +26,7 @@ export function PreviewView({ containerRef, viewingHistory, error, logs }: Previ
         </p>
       ) : null}
       {logs.length > 0 ? (
-        <ol className="border-line text-muted max-h-36 overflow-auto border-t pt-2 font-mono text-[11px]">
+        <ol className="border-line text-muted-foreground max-h-36 overflow-auto border-t pt-2 font-mono text-[11px]">
           {logs.map((entry) => (
             <li key={entry.id}>› {entry.text}</li>
           ))}

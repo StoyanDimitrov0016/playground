@@ -5,7 +5,7 @@ export function LinkedListExamples() {
   return (
     <figure className="border-line bg-panel flex flex-col gap-5 rounded-xl border p-4">
       <div className="flex flex-col gap-2">
-        <p className="text-muted text-sm">
+        <p className="text-muted-foreground text-sm">
           Any linked list: three objects, each pointing to the next.
         </p>
         <LinkedListFigure
@@ -18,7 +18,7 @@ export function LinkedListExamples() {
         />
       </div>
       <div className="border-line flex flex-col gap-2 border-t pt-4">
-        <p className="text-muted text-sm">
+        <p className="text-muted-foreground text-sm">
           Counter's hooks: the same shape, starting at the fiber.
         </p>
         <LinkedListFigure

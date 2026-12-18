@@ -33,7 +33,7 @@ export function FiberInspector({
           <h3 className="text-ink font-mono text-base">{fiber.name}</h3>
           <span className="text-faint font-mono text-xs">#{fiber.id}</span>
         </div>
-        <p className="text-muted mt-0.5 font-mono text-[11px]">
+        <p className="text-muted-foreground mt-0.5 font-mono text-[11px]">
           tag {fiber.tag} = {fiber.tagName}
           {fiber.key ? ` · key "${fiber.key}"` : ""} · index {fiber.index}
         </p>
@@ -65,7 +65,7 @@ export function FiberInspector({
           <dt className="text-faint">pendingProps</dt>
           <dd className="text-ink break-all">{fiber.pendingProps}</dd>
           <dt className="text-faint">memoizedProps</dt>
-          <dd className="text-muted break-all">{fiber.memoizedProps ?? "null"}</dd>
+          <dd className="text-muted-foreground break-all">{fiber.memoizedProps ?? "null"}</dd>
         </dl>
         <p className="text-faint text-[11px]">
           {fiber.propsChanged

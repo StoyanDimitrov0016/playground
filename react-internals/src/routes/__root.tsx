@@ -1,9 +1,10 @@
 import { createRootRoute, HeadContent, Outlet, Scripts } from "@tanstack/react-router";
 import type { ReactNode } from "react";
 
-import { AppHeader } from "~/features/shell/app-header";
+import { AppSidebar } from "~/features/shell/app-sidebar";
+import { AppTopBar } from "~/features/shell/app-top-bar";
 import appCss from "~/styles/app.css?url";
-import { ArticleColumn, ArticlePage } from "~/ui/article";
+import { SidebarInset, SidebarProvider } from "~/ui/sidebar";
 
 export const Route = createRootRoute({
   head: () => ({
@@ -14,26 +15,20 @@ export const Route = createRootRoute({
     ],
     links: [{ rel: "stylesheet", href: appCss }],
   }),
+  // The document lives in the shell, so a root-level error or 404 still renders inside <html>.
+  shellComponent: RootDocument,
   component: RootComponent,
-  notFoundComponent: NotFound,
 });
-
-function NotFound() {
-  return (
-    <ArticlePage>
-      <ArticleColumn className="text-muted">
-        This page is not part of the cycle. Use the map above.
-      </ArticleColumn>
-    </ArticlePage>
-  );
-}
 
 function RootComponent() {
   return (
-    <RootDocument>
-      <AppHeader />
-      <Outlet />
-    </RootDocument>
+    <SidebarProvider>
+      <AppSidebar />
+      <SidebarInset>
+        <AppTopBar />
+        <Outlet />
+      </SidebarInset>
+    </SidebarProvider>
   );
 }
 

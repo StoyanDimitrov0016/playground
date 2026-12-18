@@ -1,16 +1,28 @@
 import type { PipelinePhase } from "./phases";
 
+/** Where a chapter sits in the sidebar. */
+export type ChapterGroup = "start" | "tree" | "time" | "tools";
+
+export const CHAPTER_GROUPS: Array<{ id: ChapterGroup; label: string }> = [
+  { id: "start", label: "Start here" },
+  { id: "tree", label: "From JSX to fibers" },
+  { id: "time", label: "Across renders" },
+  { id: "tools", label: "Try it" },
+];
+
 export interface Chapter {
   to:
     | "/"
+    | "/philosophy"
     | "/jsx"
     | "/fibers"
     | "/fiber-trees"
+    | "/lifecycle"
     | "/hooks"
     | "/dispatcher"
-    | "/lifecycle"
     | "/lab"
     | "/real";
+  group: ChapterGroup;
   number: string;
   title: string;
   short: string;
@@ -21,15 +33,26 @@ export interface Chapter {
 export const CHAPTERS: Chapter[] = [
   {
     to: "/",
+    group: "start",
     number: "00",
     title: "The big picture",
     short: "Map",
-    blurb: "The whole cycle on one screen: phases, packages, and who calls whom.",
+    blurb: "What happens after setState, in six steps.",
     phases: ["trigger", "schedule", "render", "commit", "paint", "passive"],
   },
   {
-    to: "/jsx",
+    to: "/philosophy",
+    group: "start",
     number: "01",
+    title: "Why React works this way",
+    short: "The React way",
+    blurb: "UI as a function of state, and what that choice costs.",
+    phases: ["trigger", "render"],
+  },
+  {
+    to: "/jsx",
+    group: "tree",
+    number: "02",
     title: "JSX is just function calls",
     short: "JSX",
     blurb: "Tags become function calls that return plain objects.",
@@ -37,7 +60,8 @@ export const CHAPTERS: Chapter[] = [
   },
   {
     to: "/fibers",
-    number: "02",
+    group: "tree",
+    number: "03",
     title: "What a fiber is",
     short: "Fibers",
     blurb: "React's long-lived record of each component, tag and piece of text.",
@@ -45,15 +69,26 @@ export const CHAPTERS: Chapter[] = [
   },
   {
     to: "/fiber-trees",
-    number: "03",
+    group: "tree",
+    number: "04",
     title: "Two trees and one pointer",
     short: "Trees",
     blurb: "How fibers link up, how React walks them, and the draft tree.",
     phases: ["render", "commit"],
   },
   {
+    to: "/lifecycle",
+    group: "time",
+    number: "05",
+    title: "Mount, update, unmount",
+    short: "Lifecycle",
+    blurb: "The three moments of a component, and the phase each method runs in.",
+    phases: ["render", "commit", "passive"],
+  },
+  {
     to: "/hooks",
-    number: "04",
+    group: "time",
+    number: "06",
     title: "Hooks are a linked list",
     short: "Hooks",
     blurb: "Where hook state lives, and why the order of calls matters.",
@@ -61,23 +96,17 @@ export const CHAPTERS: Chapter[] = [
   },
   {
     to: "/dispatcher",
-    number: "05",
+    group: "time",
+    number: "07",
     title: "The dispatcher and updates",
     short: "Dispatcher",
     blurb: "How useState reaches React, and what setState really does.",
     phases: ["trigger", "render"],
   },
   {
-    to: "/lifecycle",
-    number: "06",
-    title: "Mount, update, unmount",
-    short: "Lifecycle",
-    blurb: "Class methods and effects, and the phase each one runs in.",
-    phases: ["render", "commit", "passive"],
-  },
-  {
     to: "/lab",
-    number: "07",
+    group: "tools",
+    number: "08",
     title: "The lab: step through a render",
     short: "Lab",
     blurb: "Click a button, then walk through every phase.",
@@ -85,7 +114,8 @@ export const CHAPTERS: Chapter[] = [
   },
   {
     to: "/real",
-    number: "08",
+    group: "tools",
+    number: "09",
     title: "Real fibers",
     short: "Real",
     blurb: "The same trees, read out of the real React 19.",

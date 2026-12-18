@@ -65,7 +65,7 @@ export function StepLog({ steps, cursor, onSeek }: StepLogProps) {
               <span className="text-faint text-right">{step.index + 1}</span>
               <span className={cn("size-1.5 -translate-y-px self-center rounded-full", meta.dot)} />
               <span className={meta.text}>{step.fn}</span>
-              <span className={cn("truncate", isActive ? "text-ink" : "text-muted")}>
+              <span className={cn("truncate", isActive ? "text-ink" : "text-muted-foreground")}>
                 {step.title}
               </span>
             </button>

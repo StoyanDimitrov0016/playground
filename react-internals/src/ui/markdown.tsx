@@ -94,7 +94,7 @@ export function Markdown({ source, variant = "compact", className }: MarkdownPro
   return (
     <div
       className={cn(
-        variant === "lesson" ? "lesson" : "prose-step text-muted text-sm/relaxed",
+        variant === "lesson" ? "lesson" : "prose-step text-muted-foreground text-sm/relaxed",
         className,
       )}
     >

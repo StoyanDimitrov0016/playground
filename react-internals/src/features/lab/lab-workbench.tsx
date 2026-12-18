@@ -43,10 +43,10 @@ export function LabWorkbench({ scenario, onScenarioChange }: LabWorkbenchProps) 
   useLabShortcuts({ session });
 
   return (
-    <main className="mx-auto flex max-w-[1600px] flex-col gap-4 px-4 py-6">
+    <div className="mx-auto flex w-full max-w-[1600px] flex-col gap-4 px-4 py-6">
       <div className="flex flex-wrap items-center gap-3">
         <ScenarioPicker value={scenario.id} onChange={onScenarioChange} />
-        <Button className="ml-auto" onClick={tour.start}>
+        <Button size="xs" variant="ghost" className="ml-auto" onClick={tour.start}>
           <CircleHelp className="size-3.5" /> Tour
         </Button>
       </div>
@@ -107,6 +107,6 @@ export function LabWorkbench({ scenario, onScenarioChange }: LabWorkbenchProps) 
           compiled={source.compiled}
         />
       </TourSpot>
-    </main>
+    </div>
   );
 }

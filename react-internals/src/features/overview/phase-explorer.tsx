@@ -32,7 +32,7 @@ export function PhaseExplorer() {
         <div>
           <p className="text-faint text-sm">{phase.question}</p>
           <h2 className="text-ink mt-1 text-2xl font-semibold">{phase.label}</h2>
-          <p className="text-muted mt-3 text-lg/relaxed">{phase.plain}</p>
+          <p className="text-muted-foreground mt-3 text-lg/relaxed">{phase.plain}</p>
         </div>
         <div className="flex flex-col gap-3">
           <p className="text-faint text-sm">Who does the work</p>
@@ -45,7 +45,7 @@ export function PhaseExplorer() {
                 <span className={cn("font-mono text-sm", worker.meta.text)}>
                   {worker.meta.label}
                 </span>
-                <span className="text-muted font-mono text-xs wrap-anywhere">
+                <span className="text-muted-foreground font-mono text-xs wrap-anywhere">
                   {worker.functions.join(" · ")}
                 </span>
               </li>

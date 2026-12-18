@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useId, useState } from "react";
 
 import { CodeBlock } from "~/ui/code-block";
 import { cn } from "~/ui/cn";
@@ -27,6 +27,8 @@ const STATUS_TEXT: Record<HookRow["status"], string> = {
 export function HookOrderDemo() {
   const [firstOn, setFirstOn] = useState(false);
   const [secondOn, setSecondOn] = useState(true);
+  const firstId = useId();
+  const secondId = useId();
   const rows = alignHooks(hookCallsFor(firstOn), hookCallsFor(secondOn));
   const padding = Array.from({ length: MAX_HOOK_CALLS - rows.length }, (_, index) => index);
   const broken = rows.some((row) => row.status !== "match");
@@ -35,12 +37,14 @@ export function HookOrderDemo() {
     <figure className="border-line bg-panel flex flex-col gap-4 rounded-xl border p-4">
       <CodeBlock code={SAMPLE_CODE} />
       <div className="flex flex-wrap gap-6">
-        <Switch checked={firstOn} onCheckedChange={setFirstOn}>
+        <label htmlFor={firstId} className="text-muted-foreground flex items-center gap-2 text-sm">
+          <Switch id={firstId} checked={firstOn} onCheckedChange={setFirstOn} />
           render 1: showNickname = {String(firstOn)}
-        </Switch>
-        <Switch checked={secondOn} onCheckedChange={setSecondOn}>
+        </label>
+        <label htmlFor={secondId} className="text-muted-foreground flex items-center gap-2 text-sm">
+          <Switch id={secondId} checked={secondOn} onCheckedChange={setSecondOn} />
           render 2: showNickname = {String(secondOn)}
-        </Switch>
+        </label>
       </div>
       <table className="w-full text-left font-mono text-[12px]">
         <thead className="text-faint">
@@ -80,7 +84,7 @@ export function HookOrderDemo() {
           ))}
         </tbody>
       </table>
-      <figcaption className="text-muted min-h-10 text-sm">
+      <figcaption className="text-muted-foreground min-h-10 text-sm">
         {broken
           ? "The renders disagree on positions. React only has positions, so values get crossed or the list runs out."
           : "Same calls in the same order: every hook finds its own object."}

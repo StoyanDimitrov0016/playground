@@ -46,7 +46,7 @@ export function HookList({ hooks, focusIndex, kindIsInferred }: HookListProps) {
               {hook.hasQueue ? (
                 <>
                   <dt className="text-faint">baseState</dt>
-                  <dd className="text-muted truncate">{hook.baseState}</dd>
+                  <dd className="text-muted-foreground truncate">{hook.baseState}</dd>
                 </>
               ) : null}
             </dl>

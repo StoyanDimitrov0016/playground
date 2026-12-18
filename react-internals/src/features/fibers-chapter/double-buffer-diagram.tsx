@@ -49,7 +49,7 @@ function TreeBox({ name, role, highlighted }: TreeBoxProps) {
       )}
     >
       <span className="text-ink font-mono text-sm">HostRoot {name}</span>
-      <span className="text-muted text-xs">{role}</span>
+      <span className="text-muted-foreground text-xs">{role}</span>
       <span className="text-faint mt-1 font-mono text-[11px]">App · main · …</span>
     </div>
   );
@@ -118,7 +118,12 @@ export function DoubleBufferDiagram() {
       {/* Fixed height: the three captions differ in length, and the page must not jump. */}
       <div className="flex min-h-16 items-center gap-3">
         {/* All three labels share one cell, so the button is as wide as the longest one. */}
-        <Button variant="solid" className="grid shrink-0 justify-items-center" onClick={advance}>
+        <Button
+          size="xs"
+          variant="default"
+          className="grid shrink-0 justify-items-center"
+          onClick={advance}
+        >
           {BUTTON_LABELS.map((item) => (
             <span
               key={item.stage}
@@ -129,7 +134,7 @@ export function DoubleBufferDiagram() {
             </span>
           ))}
         </Button>
-        <figcaption className="text-muted text-sm">{STAGE_TEXT[stage]}</figcaption>
+        <figcaption className="text-muted-foreground text-sm">{STAGE_TEXT[stage]}</figcaption>
       </div>
     </figure>
   );

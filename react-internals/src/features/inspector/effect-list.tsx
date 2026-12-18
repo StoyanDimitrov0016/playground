@@ -31,7 +31,7 @@ export function EffectList({ effects }: EffectListProps) {
           >
             HasEffect
           </span>
-          <span className="text-muted">deps {effect.deps ?? "none"}</span>
+          <span className="text-muted-foreground">deps {effect.deps ?? "none"}</span>
           <span className="text-faint">destroy: {effect.hasDestroy ? "ƒ" : "null"}</span>
         </li>
       ))}

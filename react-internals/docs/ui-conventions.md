@@ -12,6 +12,22 @@ How lessons and widgets are put together, and the decisions behind them.
 - Chapters build on each other. Reuse an example the reader has already seen, and link back to
   where it was introduced, instead of inventing a new one.
 
+## Primitives
+
+- Buttons, tabs, toggles, popovers, the sidebar and other primitives are shadcn components in
+  `src/ui/` (added with `pnpm dlx shadcn@latest add <name>`, configured in `components.json`).
+  We own these files: restyle them there rather than overriding them at every call site.
+- They are built on Base UI (`@base-ui/react`, style `base-nova`), not Radix. Compose with the
+  `render` prop, not `asChild`. A link styled as a button is a `<Link>` with
+  `className={buttonVariants()}`: `Button render={<Link />}` would give it `role="button"`.
+- `cn` comes from the `cn` package; `~/ui/cn` re-exports it.
+- Route states live in `src/features/shell/route-states.tsx` and are the router's defaults:
+  a chapter skeleton (also the server's placeholder for `ssr: false` routes), an error screen
+  with Try again, and the 404. A route with a different shape (the lab) sets its own
+  `pendingComponent`.
+- shadcn's color variables (`--background`, `--muted-foreground`, ...) hold the app's palette, in
+  `src/styles/app.css`. Muted text is `text-muted-foreground`.
+
 ## Widgets
 
 - **Show first.** The widget makes its point before any text does. One-sentence captions; the

@@ -72,15 +72,17 @@ export function DispatcherTimeline() {
   return (
     <figure className="border-line bg-panel flex flex-col gap-4 rounded-xl border p-4">
       <ToggleGroup
-        type="single"
-        value={momentId}
-        onValueChange={(value) => {
+        variant="outline"
+        size="sm"
+        value={[momentId]}
+        onValueChange={([value]) => {
+          // Pressing the selected moment again empties the group; keep the current one.
           if (value) {
             setMomentId(value);
           }
         }}
         aria-label="Moment in Counter's life"
-        className="flex flex-wrap gap-2"
+        className="flex flex-wrap"
       >
         {MOMENTS.map((item) => (
           <ToggleGroupItem key={item.id} value={item.id}>
@@ -110,10 +112,10 @@ export function DispatcherTimeline() {
         <dt className="text-faint font-mono text-xs/5">useState(0)</dt>
         <dd className="text-ink">{moment.useState}</dd>
         <dt className="text-faint font-mono text-xs/5">Counter&apos;s list</dt>
-        <dd className="text-muted">{moment.list}</dd>
+        <dd className="text-muted-foreground">{moment.list}</dd>
       </dl>
 
-      <figcaption className="text-muted text-sm">
+      <figcaption className="text-muted-foreground text-sm">
         The bar shows which dispatcher each moment uses. Outside a render it is always the one that
         throws.
       </figcaption>

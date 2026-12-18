@@ -25,7 +25,7 @@ export function PhaseCard({ session }: PhaseCardProps) {
     return (
       <section className="border-line bg-panel rounded-xl border p-5">
         <h2 className="text-ink text-xl font-semibold">React is idle</h2>
-        <p className="text-muted mt-1.5">
+        <p className="text-muted-foreground mt-1.5">
           Nothing is scheduled. Use your app below to start an update.
         </p>
         <DispatcherLine dispatcher={dispatcher} />
@@ -36,7 +36,7 @@ export function PhaseCard({ session }: PhaseCardProps) {
   return (
     <section className="border-line bg-panel rounded-xl border p-5">
       <h2 className="text-ink text-xl font-semibold">{story.phase.label}</h2>
-      <p className="text-muted mt-1.5">{story.phase.plain}</p>
+      <p className="text-muted-foreground mt-1.5">{story.phase.plain}</p>
       <DispatcherLine dispatcher={dispatcher} />
       {story.hiddenCount > 0 ? (
         <p className="text-faint mt-3 text-xs">
@@ -52,7 +52,7 @@ export function PhaseCard({ session }: PhaseCardProps) {
               onClick={() => session.seek(moment.index)}
               className={cn(
                 "hover:bg-panel-2 flex w-full items-center gap-2.5 rounded-md px-2 py-1.5 text-left text-sm transition-colors",
-                moment.index === cursor ? "text-ink" : "text-muted",
+                moment.index === cursor ? "text-ink" : "text-muted-foreground",
               )}
             >
               <span
@@ -88,7 +88,7 @@ function DispatcherLine({ dispatcher }: DispatcherLineProps) {
         </Link>
         <span className={cn("font-medium", info.tone)}>{dispatcher}</span>
       </p>
-      <p className="text-muted min-h-10 text-xs">{info.hooks}</p>
+      <p className="text-muted-foreground min-h-10 text-xs">{info.hooks}</p>
     </div>
   );
 }

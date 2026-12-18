@@ -22,7 +22,7 @@ export function CycleMap() {
                   <span className="text-faint font-mono text-[11px]">{index + 1}</span>
                   <span className="text-ink text-sm font-semibold">{phase.label}</span>
                 </div>
-                <p className="text-muted mt-0.5 text-xs font-normal">{phase.question}</p>
+                <p className="text-muted-foreground mt-0.5 text-xs font-normal">{phase.question}</p>
               </th>
             ))}
           </tr>
@@ -67,7 +67,10 @@ export function CycleMap() {
               in one sentence
             </th>
             {PHASES.map((phase) => (
-              <td key={phase.id} className="border-line text-muted border-l p-3 align-top text-xs">
+              <td
+                key={phase.id}
+                className="border-line text-muted-foreground border-l p-3 align-top text-xs"
+              >
                 {phase.summary.replaceAll("`", "")}
               </td>
             ))}

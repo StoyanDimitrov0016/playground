@@ -29,7 +29,7 @@ export function JsxExplorer() {
           <p className="mt-2 font-mono text-xs text-red-300">{explorer.error}</p>
         ) : null}
       </Panel>
-      <p className="text-muted mt-1 text-center text-sm">
+      <p className="text-muted-foreground mt-1 text-center text-sm">
         <code className="text-pkg-react">Card</code> was called{" "}
         <b className="text-ink">{cardCalls === 1 ? "once" : `${cardCalls} times`}</b> while this
         code ran.

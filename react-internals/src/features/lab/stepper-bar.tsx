@@ -31,11 +31,18 @@ export function StepperBar({ session }: StepperBarProps) {
         <PhaseTrack current={story.phase?.id ?? null} />
       </div>
       <div className="flex items-center gap-1">
-        <Button onClick={session.prevStage} disabled={cursor <= 0} aria-label="Previous phase">
+        <Button
+          size="xs"
+          variant="ghost"
+          onClick={session.prevStage}
+          disabled={cursor <= 0}
+          aria-label="Previous phase"
+        >
           <ChevronLeft className="size-4" />
         </Button>
         <Button
-          variant="solid"
+          size="xs"
+          variant="default"
           onClick={session.nextStage}
           disabled={atEnd}
           className={cn("px-4 py-1.5 text-sm", !atEnd && !playing && "animate-pulse")}
@@ -43,6 +50,8 @@ export function StepperBar({ session }: StepperBarProps) {
           Next <ChevronRight className="size-4" />
         </Button>
         <Button
+          size="xs"
+          variant="ghost"
           onClick={session.togglePlay}
           disabled={atEnd && !playing}
           aria-label={playing ? "Pause" : "Play every step"}

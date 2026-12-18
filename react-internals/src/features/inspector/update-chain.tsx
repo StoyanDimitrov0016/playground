@@ -20,7 +20,7 @@ export function UpdateChain({ label, updates, circular }: UpdateChainProps) {
 
   return (
     <div className="flex flex-col gap-1">
-      <div className="text-muted flex items-center gap-1 font-mono text-[11px]">
+      <div className="text-muted-foreground flex items-center gap-1 font-mono text-[11px]">
         {label}
         {circular ? (
           <span className="text-faint flex items-center gap-1">

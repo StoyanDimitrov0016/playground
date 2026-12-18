@@ -10,7 +10,9 @@ export function InspectorSection({ title, field, children }: InspectorSectionPro
   return (
     <section className="border-line flex flex-col gap-2 border-t pt-3 first:border-t-0 first:pt-0">
       <header className="flex items-baseline gap-2">
-        <h3 className="text-muted text-[11px] font-semibold tracking-wide uppercase">{title}</h3>
+        <h3 className="text-muted-foreground text-[11px] font-semibold tracking-wide uppercase">
+          {title}
+        </h3>
         {field ? <code className="text-faint font-mono text-[11px]">{field}</code> : null}
       </header>
       {children}

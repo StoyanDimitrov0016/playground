@@ -20,7 +20,7 @@ export function WalkFiberNode({ data }: NodeProps<WalkFiberNodeType>) {
     <div
       className={cn(
         "relative flex size-full items-center justify-center gap-1.5 rounded-lg border px-2 font-mono text-xs transition-colors",
-        state === "waiting" && "border-line bg-panel-2 text-muted",
+        state === "waiting" && "border-line bg-panel-2 text-muted-foreground",
         state === "begun" && "border-pkg-reconciler bg-pkg-reconciler/10 text-ink",
         state === "completed" && "border-pkg-dom/60 bg-pkg-dom/10 text-ink",
         isCurrent && "ring-4",

@@ -19,10 +19,10 @@ export function SourceEditor({ source }: SourceEditorProps) {
         className="h-[min(30rem,65dvh)]"
       />
       <div className="border-line flex items-center gap-1 border-t px-2 py-1.5">
-        <Button variant="solid" disabled={!source.dirty} onClick={source.apply}>
+        <Button size="xs" variant="default" disabled={!source.dirty} onClick={source.apply}>
           <Play className="size-3" /> Run
         </Button>
-        <Button onClick={source.reset}>
+        <Button size="xs" variant="ghost" onClick={source.reset}>
           <RotateCcw className="size-3" /> Reset
         </Button>
         <span className="text-faint ml-auto text-[11px]">Ctrl + Enter</span>

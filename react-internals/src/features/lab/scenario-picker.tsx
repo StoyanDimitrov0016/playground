@@ -9,10 +9,11 @@ export interface ScenarioPickerProps {
 export function ScenarioPicker({ value, onChange }: ScenarioPickerProps) {
   return (
     <ToggleGroup
-      type="single"
-      value={value}
-      onValueChange={(next) => {
-        // Radix reports "" when the pressed item is clicked again; keep the current scenario.
+      variant="outline"
+      size="sm"
+      value={[value]}
+      onValueChange={([next]) => {
+        // Pressing the selected scenario again empties the group; keep the current one.
         if (next) {
           onChange(next);
         }

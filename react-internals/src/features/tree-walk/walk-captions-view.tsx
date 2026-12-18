@@ -40,7 +40,7 @@ export function WalkCaptions({ steps, cursor }: WalkCaptionsProps) {
             className={cn("col-start-1 row-start-1 flex flex-col gap-0.5", !visible && "invisible")}
           >
             <p className="text-ink font-mono text-sm">{caption.title}</p>
-            <p className="text-muted text-sm">{caption.text}</p>
+            <p className="text-muted-foreground text-sm">{caption.text}</p>
             <p className="text-faint font-mono text-xs">next: {caption.next}</p>
           </div>
         );

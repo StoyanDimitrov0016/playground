@@ -1,6 +1,6 @@
-## Where does `useState` keep its value?
+## A function cannot remember
 
-A function component is just a function. When it returns, its local variables are gone. Yet this works:
+A function component is an ordinary function. Each render is a fresh call, and when the call returns, its local variables are gone: nothing points to them any more, so the garbage collector frees them. Yet this works:
 
 ```jsx
 function Counter() {
@@ -15,60 +15,122 @@ function Counter() {
 }
 ```
 
-The value survives because it is not stored in the function. It is stored on the component's **fiber**, in `fiber.memoizedState`. For a function component, that field holds the first **hook object**, and each hook object points to the next one. It is a linked list, one link per hook call, in call order:
+After a click, `Counter` runs again from the top, and `useState(0)` returns `1`, not `0`. The value cannot live inside the function, so it lives somewhere that outlives every call: the component's **fiber**. From the Fibers chapter, a fiber stays alive for as long as the component is on screen, and React has it in hand while it calls your function.
 
-<!-- widget:hook-list -->
+So the real question is how a hook call, which carries no name and no ID, finds its own value on the fiber. The answer is a linked list and a counter.
 
-Each link looks roughly like this:
+## The storage: a linked list on the fiber
+
+A **linked list** is a chain of objects. Each object holds some data, plus one field, `next`, that points to the following object. The last one has `next: null`. You keep a pointer to the first object, and reach any other by following `next` from there:
+
+<!-- widget:linked-list text -->
+
+Hooks use exactly this shape. `fiber.memoizedState` points to the first **hook object**, and each hook object's `next` points to the one for the following hook call. One object per hook call, in the order the calls happened.
+
+Why a linked list and not an array? React does not know in advance how many hooks a component will call. During the first render it simply attaches a new object to the end of the chain for each call, and on every later render it only ever needs "the next one". A chain does both with one pointer.
+
+## What each hook object holds
+
+Every hook object has the same fields:
 
 ```js
 {
-  memoizedState: 0,     // the current value (for useEffect: the effect object)
-  baseState: 0,         // the value updates are applied on top of
-  queue: { pending },   // setState calls waiting to be applied (a circular list)
-  next: nextHook,       // the next hook in this component, or null
+  memoizedState: 0,  // this hook's value (its meaning depends on the hook)
+  baseState: 0,      // the state queued updates start from
+  baseQueue: null,   // updates a previous render skipped (low priority)
+  queue: {…},        // where setState puts new updates
+  next: null,        // the hook object for the next hook call, or null
 }
 ```
 
-## How does React know which hook is which?
+`memoizedState` holds something different for each kind of hook:
 
-It doesn't. There is no name, no ID and no line number anywhere in that list. React only counts.
+| Hook | What `memoizedState` holds |
+| --- | --- |
+| `useState`, `useReducer` | the current state value |
+| `useRef` | the ref object, `{ current: … }` |
+| `useMemo` | `[value, deps]` |
+| `useCallback` | `[callback, deps]` |
+| `useEffect`, `useLayoutEffect` | an effect object: `{ create, deps, inst: { destroy }, … }` |
 
-The `useState` you import from `react` is a tiny forwarder. It calls whatever **dispatcher** is currently plugged in:
+The hook object records no name and no type. Looking at a list, nothing tells you that object #1 belongs to `useRef`: only its position does. `useContext` is the odd one out: it reads the nearest provider directly and adds no object to the list at all.
+
+## The counter: one cursor walks the list
+
+While your component runs, React keeps a cursor into that list and moves it one step per hook call. It also knows which fiber is rendering, in a variable called `currentlyRenderingFiber`. On the first render, each hook call appends a new object:
 
 ```js
-export function useState(initialState) {
-  return ReactSharedInternals.H.useState(initialState);
+function mountWorkInProgressHook() {
+  const hook = {
+    memoizedState: null,
+    baseState: null,
+    baseQueue: null,
+    queue: null,
+    next: null,
+  };
+
+  if (workInProgressHook === null) {
+    currentlyRenderingFiber.memoizedState = hook; // the first hook starts the list
+  } else {
+    workInProgressHook.next = hook; // every later hook is linked to the previous one
+  }
+
+  workInProgressHook = hook;
+  return hook;
 }
 ```
 
-Right before calling your component, the reconciler plugs in the right dispatcher:
-
-- on the **first render**, every hook call **adds** a new link to the end of the list;
-- on **every later render**, every hook call **takes the next** link from the existing list.
-
-So the first `useState` call gets the first link, the second call gets the second link, and so on. Position is the only identity.
-
-## Why the Rules of Hooks exist
-
-Now the rule "do not call hooks inside conditions or loops" follows on its own. Put a hook inside an `if`, flip the condition between two renders, and see how the calls line up with the links:
-
-<!-- widget:hook-order -->
-
-When the condition changes, every hook after it reads a link that belongs to a different hook. A `useEffect` could receive the state of a `useState`. If the number of calls changes, React runs out of links ("Rendered more hooks than during the previous render") or has some left over.
-
-In development, React also records each hook's type and warns as soon as the order changes. In production it does not check; it just reads the wrong link.
-
-## How `setState` finds its way back
-
-`setState` has no idea where it was written either. It was created with its fiber and its queue already attached:
+On every later render, each hook call follows the existing list instead:
 
 ```js
-const dispatch = dispatchSetState.bind(null, currentlyRenderingFiber, queue);
+function updateWorkInProgressHook() {
+  // Move the cursor to the next hook object of the list on screen…
+  currentHook = currentHook === null ? currentFiber.memoizedState : currentHook.next;
+
+  // …and copy it into the draft fiber's list, linked the same way.
+  const hook = { ...currentHook, next: null };
+  // (appended to the draft's list exactly like in mountWorkInProgressHook)
+  return hook;
+}
 ```
 
-Calling it adds an update to that queue, marks the fiber and its parents as having pending work, and asks React to schedule a render. The new value is computed during that render, when the hook reaches its link again.
+So the first `useState` call gets the first object, the second call gets the second object, and so on. Position is the only identity a hook has. The cursors reset to `null` before every render, so every render starts again at the head of the list.
 
-> **Remember:** hook state lives on the fiber as a linked list. React matches each call to a link by position, so the calls must happen in the same order every render.
+How does `useState` know whether to append or to follow? That choice belongs to the **dispatcher**, the subject of the next chapter. For now, the counting is what matters.
 
-DevTools shows hook names by calling your component a second time with a special recording dispatcher, then matching the calls to the list by position too. You can break hook order for real in the [lab](/lab?scenario=conditional-hook).
+## Why the order must never change
+
+Now the Rules of Hooks follow on their own. Here is a form that breaks them:
+
+```jsx
+function Profile({ showNickname }) {
+  const [name, setName] = useState("Ada");
+
+  if (showNickname) {
+    const [nickname, setNickname] = useState("ace");
+  }
+
+  const [age, setAge] = useState(36);
+  // …
+}
+```
+
+The first render has `showNickname` set to `true`, so three hooks run, and the list holds three objects: `"Ada"`, `"ace"`, `36`. On the next render `showNickname` is `false`, and the calls line up with the list by position:
+
+| Call | Hook object it reads | Value it gets |
+| --- | --- | --- |
+| 1st, `useState("Ada")` for `name` | #0 | `"Ada"`, correct |
+| 2nd, `useState(36)` for `age` | #1, which belongs to `nickname` | `"ace"`, wrong |
+| (none) | #2, which belongs to `age` | left unused |
+
+`age` is now the string `"ace"`. React cannot tell, because it only counts. At the end of the render it notices that the list still has an unused object and throws "Rendered fewer hooks than expected". With the condition the other way round, a call finds no object left and React throws "Rendered more hooks than during the previous render".
+
+Flip the condition between two renders and see how the calls line up:
+
+<!-- widget:hook-order text -->
+
+In development builds React also records each hook's kind and warns as soon as the order changes. In production it does not check, it only reads the wrong object.
+
+> **Remember:** hook state lives on the fiber, as a linked list of hook objects. Each hook call is matched to an object by its position, so the calls must happen in the same order on every render.
+
+You can break hook order for real in the [lab](/lab?scenario=conditional-hook). The next chapter shows how a call to `useState` reaches this list at all, and what `setState` does to it.

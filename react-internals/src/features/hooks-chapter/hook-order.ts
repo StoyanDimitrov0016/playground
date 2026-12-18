@@ -10,18 +10,21 @@ export interface HookRow {
   status: "match" | "mismatch" | "extra" | "missing";
 }
 
-/** The hooks a sample component calls, depending on a condition. */
+/** The hooks the sample form calls, depending on whether it shows a nickname field. */
 export function hookCallsFor(conditionOn: boolean): HookCall[] {
-  const calls: HookCall[] = [{ kind: "useState", label: "count" }];
+  const calls: HookCall[] = [{ kind: "useState", label: "name" }];
 
   if (conditionOn) {
-    calls.push({ kind: "useState", label: "extra" });
+    calls.push({ kind: "useState", label: "nickname" });
   }
 
-  calls.push({ kind: "useEffect", label: "sync title" }, { kind: "useRef", label: "input" });
+  calls.push({ kind: "useState", label: "age" }, { kind: "useEffect", label: "save" });
 
   return calls;
 }
+
+/** The most hooks the sample can call: rows are always drawn for this many, so nothing jumps. */
+export const MAX_HOOK_CALLS = 4;
 
 /** Lines up two renders by POSITION, exactly like updateWorkInProgressHook does. */
 export function alignHooks(previous: HookCall[], next: HookCall[]): HookRow[] {

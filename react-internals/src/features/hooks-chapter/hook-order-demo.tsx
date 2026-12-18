@@ -4,26 +4,31 @@ import { CodeBlock } from "~/ui/code-block";
 import { cn } from "~/ui/cn";
 import { Switch } from "~/ui/switch";
 
-import { alignHooks, hookCallsFor, type HookRow } from "./hook-order";
+import { alignHooks, hookCallsFor, MAX_HOOK_CALLS, type HookRow } from "./hook-order";
 
-const SAMPLE_CODE = `const [count] = useState(0);
-if (condition) {
-  const [extra] = useState("!");   // ← conditional hook
-}
-useEffect(syncTitle, [count]);
-const input = useRef(null);`;
+const SAMPLE_CODE = `function Profile({ showNickname }) {
+  const [name, setName] = useState("Ada");
+  if (showNickname) {
+    const [nickname, setNickname] = useState("ace"); // ← conditional
+  }
+  const [age, setAge] = useState(36);
+  useEffect(() => save(name, age), [name, age]);
+  // …
+}`;
 
+// Short enough to stay on one line, so the table never changes height.
 const STATUS_TEXT: Record<HookRow["status"], string> = {
-  match: "same slot, same hook ✓",
-  mismatch: "reads another hook's state ✗",
-  extra: "no node in the current list → “Rendered more hooks” ✗",
-  missing: "node left unused → “Rendered fewer hooks” ✗",
+  match: "its own value ✓",
+  mismatch: "another hook's value ✗",
+  extra: "nothing to read ✗",
+  missing: "left unused ✗",
 };
 
 export function HookOrderDemo() {
   const [firstOn, setFirstOn] = useState(false);
   const [secondOn, setSecondOn] = useState(true);
   const rows = alignHooks(hookCallsFor(firstOn), hookCallsFor(secondOn));
+  const padding = Array.from({ length: MAX_HOOK_CALLS - rows.length }, (_, index) => index);
   const broken = rows.some((row) => row.status !== "match");
 
   return (
@@ -31,10 +36,10 @@ export function HookOrderDemo() {
       <CodeBlock code={SAMPLE_CODE} />
       <div className="flex flex-wrap gap-6">
         <Switch checked={firstOn} onCheckedChange={setFirstOn}>
-          render 1: condition is {String(firstOn)}
+          render 1: showNickname = {String(firstOn)}
         </Switch>
         <Switch checked={secondOn} onCheckedChange={setSecondOn}>
-          render 2: condition is {String(secondOn)}
+          render 2: showNickname = {String(secondOn)}
         </Switch>
       </div>
       <table className="w-full text-left font-mono text-[12px]">
@@ -57,18 +62,28 @@ export function HookOrderDemo() {
                 {row.next ? `${row.next.kind} (${row.next.label})` : "—"}
               </td>
               <td
-                className={cn("py-1.5", row.status === "match" ? "text-pkg-dom" : "text-red-300")}
+                className={cn(
+                  "py-1.5 whitespace-nowrap",
+                  row.status === "match" ? "text-pkg-dom" : "text-red-300",
+                )}
               >
                 {STATUS_TEXT[row.status]}
               </td>
             </tr>
           ))}
+          {padding.map((index) => (
+            <tr key={`padding-${index}`} aria-hidden className="border-line border-t">
+              <td className="py-1.5" colSpan={4}>
+                &nbsp;
+              </td>
+            </tr>
+          ))}
         </tbody>
       </table>
-      <figcaption className="text-muted text-sm">
+      <figcaption className="text-muted min-h-10 text-sm">
         {broken
-          ? "The two renders disagree on positions. React only has positions, so state gets crossed or the list runs out."
-          : "Same calls in the same order: every hook finds its own node."}
+          ? "The renders disagree on positions. React only has positions, so values get crossed or the list runs out."
+          : "Same calls in the same order: every hook finds its own object."}
       </figcaption>
     </figure>
   );

@@ -17,7 +17,7 @@ export function PopoverContent({ className, children, ...rest }: PopoverContentP
         sideOffset={10}
         collisionPadding={16}
         className={cn(
-          "border-line bg-panel-2 z-50 flex max-h-[min(var(--radix-popover-content-available-height),36rem)] w-104 flex-col overflow-hidden rounded-xl border shadow-2xl outline-none",
+          "border-line bg-panel-2 z-50 flex max-h-[min(var(--radix-popover-content-available-height),36rem)] w-104 max-w-(--radix-popover-content-available-width) flex-col overflow-hidden rounded-xl border shadow-2xl outline-none",
           className,
         )}
         {...rest}

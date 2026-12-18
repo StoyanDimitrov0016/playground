@@ -13,7 +13,7 @@ export function AppHeader() {
           <span className="text-ink font-semibold">Inside React</span>
           <span className="text-faint font-mono text-[11px]">19.x</span>
         </Link>
-        <nav className="flex items-center gap-1 overflow-x-auto">
+        <nav className="flex min-w-0 items-center gap-1 overflow-x-auto">
           {CHAPTERS.map((item) => (
             <Link
               key={item.to}

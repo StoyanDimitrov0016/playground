@@ -23,7 +23,7 @@ export function TabsTrigger({ className, ...rest }: TabsTriggerProps) {
   return (
     <RadixTabs.Trigger
       className={cn(
-        "text-faint hover:text-muted data-[state=active]:border-ink data-[state=active]:text-ink -mb-px border-b-2 border-transparent px-1 pb-2 text-sm transition-colors",
+        "text-faint hover:text-muted data-[state=active]:border-ink data-[state=active]:text-ink -mb-px rounded-t-sm border-b-2 border-transparent px-1 pb-2 text-sm transition-colors",
         className,
       )}
       {...rest}

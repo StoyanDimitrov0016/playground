@@ -3,6 +3,7 @@ import type { ReactNode } from "react";
 
 import { AppHeader } from "~/features/shell/app-header";
 import appCss from "~/styles/app.css?url";
+import { ArticleColumn, ArticlePage } from "~/ui/article";
 
 export const Route = createRootRoute({
   head: () => ({
@@ -19,9 +20,11 @@ export const Route = createRootRoute({
 
 function NotFound() {
   return (
-    <main className="text-muted mx-auto max-w-3xl px-4 py-16">
-      This page is not part of the cycle. Use the map above.
-    </main>
+    <ArticlePage>
+      <ArticleColumn className="text-muted">
+        This page is not part of the cycle. Use the map above.
+      </ArticleColumn>
+    </ArticlePage>
   );
 }
 

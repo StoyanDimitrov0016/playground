@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 
+import { ArticleColumn } from "~/ui/article";
 import { Markdown } from "~/ui/markdown";
 
 import { splitLesson } from "./split-lesson";
@@ -16,11 +17,13 @@ export function Lesson({ source, widgets }: LessonProps) {
     <article className="flex flex-col">
       {splitLesson(source).map((part) =>
         part.kind === "text" ? (
-          <Markdown key={part.id} source={part.text} variant="lesson" />
+          <ArticleColumn key={part.id}>
+            <Markdown source={part.text} variant="lesson" />
+          </ArticleColumn>
         ) : (
-          <div key={part.id} className="my-8">
+          <ArticleColumn key={part.id} width={part.width} className="my-10">
             {widgets[part.name] ?? null}
-          </div>
+          </ArticleColumn>
         ),
       )}
     </article>

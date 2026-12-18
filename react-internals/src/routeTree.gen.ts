@@ -17,6 +17,7 @@ import { Route as HooksRouteImport } from './routes/hooks'
 import { Route as JsxRouteImport } from './routes/jsx'
 import { Route as LabRouteImport } from './routes/lab'
 import { Route as LifecycleRouteImport } from './routes/lifecycle'
+import { Route as PhilosophyRouteImport } from './routes/philosophy'
 import { Route as RealRouteImport } from './routes/real'
 
 const IndexRoute = IndexRouteImport.update({
@@ -59,6 +60,11 @@ const LifecycleRoute = LifecycleRouteImport.update({
   path: '/lifecycle',
   getParentRoute: () => rootRouteImport,
 } as any)
+const PhilosophyRoute = PhilosophyRouteImport.update({
+  id: '/philosophy',
+  path: '/philosophy',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const RealRoute = RealRouteImport.update({
   id: '/real',
   path: '/real',
@@ -74,6 +80,7 @@ export interface FileRoutesByFullPath {
   '/jsx': typeof JsxRoute
   '/lab': typeof LabRoute
   '/lifecycle': typeof LifecycleRoute
+  '/philosophy': typeof PhilosophyRoute
   '/real': typeof RealRoute
 }
 export interface FileRoutesByTo {
@@ -85,6 +92,7 @@ export interface FileRoutesByTo {
   '/jsx': typeof JsxRoute
   '/lab': typeof LabRoute
   '/lifecycle': typeof LifecycleRoute
+  '/philosophy': typeof PhilosophyRoute
   '/real': typeof RealRoute
 }
 export interface FileRoutesById {
@@ -97,6 +105,7 @@ export interface FileRoutesById {
   '/jsx': typeof JsxRoute
   '/lab': typeof LabRoute
   '/lifecycle': typeof LifecycleRoute
+  '/philosophy': typeof PhilosophyRoute
   '/real': typeof RealRoute
 }
 export interface FileRouteTypes {
@@ -110,6 +119,7 @@ export interface FileRouteTypes {
     | '/jsx'
     | '/lab'
     | '/lifecycle'
+    | '/philosophy'
     | '/real'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -121,6 +131,7 @@ export interface FileRouteTypes {
     | '/jsx'
     | '/lab'
     | '/lifecycle'
+    | '/philosophy'
     | '/real'
   id:
     | '__root__'
@@ -132,6 +143,7 @@ export interface FileRouteTypes {
     | '/jsx'
     | '/lab'
     | '/lifecycle'
+    | '/philosophy'
     | '/real'
   fileRoutesById: FileRoutesById
 }
@@ -144,6 +156,7 @@ export interface RootRouteChildren {
   JsxRoute: typeof JsxRoute
   LabRoute: typeof LabRoute
   LifecycleRoute: typeof LifecycleRoute
+  PhilosophyRoute: typeof PhilosophyRoute
   RealRoute: typeof RealRoute
 }
 
@@ -205,6 +218,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof LifecycleRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/philosophy': {
+      id: '/philosophy'
+      path: '/philosophy'
+      fullPath: '/philosophy'
+      preLoaderRoute: typeof PhilosophyRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/real': {
       id: '/real'
       path: '/real'
@@ -224,6 +244,7 @@ const rootRouteChildren: RootRouteChildren = {
   JsxRoute: JsxRoute,
   LabRoute: LabRoute,
   LifecycleRoute: LifecycleRoute,
+  PhilosophyRoute: PhilosophyRoute,
   RealRoute: RealRoute,
 }
 export const routeTree = rootRouteImport

@@ -1,10 +1,10 @@
 ## Three moments in a component's life
 
-Every component goes through the same three moments:
+The Trees chapter ended with React deciding, for every position in the tree, whether to create a fiber, reuse it or delete it. Seen from the component, those three outcomes have names:
 
 - **mount**: React creates its fiber and puts its DOM on the page for the first time;
-- **update**: it renders again, because its state, its props or a context it reads changed;
-- **unmount**: React removes it, its fiber and its DOM.
+- **update**: React reuses its fiber and renders it again, because its state, its props or a context it reads changed;
+- **unmount**: React deletes its fiber and removes its DOM.
 
 Class components get a method for each moment, and for the steps in between. Function components get the same moments through effects. Both are hooks into one machine: the render phase and the commit phase you already know. Each method runs in one of them, and that tells you what it may do.
 
@@ -87,10 +87,12 @@ All of the commit-phase calls live in `react-reconciler`, in three passes over t
 3. **Layout**: `root.current` now points to the new tree. React calls `componentDidMount`, `componentDidUpdate`, the `useLayoutEffect` functions, and attaches refs.
 4. **Passive**, after paint: all `useEffect` cleanups first, then all `useEffect` functions.
 
-React does not visit every fiber to find these. During render, each fiber that needs one gets a bit in `fiber.flags`, such as `Update`, `Snapshot` or `Passive`, and the commit only walks into the subtrees that have them. For function components, the effects themselves wait in `fiber.updateQueue`, as a circular list like the one in the Dispatcher chapter.
+React does not visit every fiber to find these. During render, each fiber that needs one gets a bit in `fiber.flags`, such as `Update`, `Snapshot` or `Passive`, and the commit only walks into the subtrees that have them. For function components, the effects themselves wait in `fiber.updateQueue`, as a circular list, the same shape the Dispatcher chapter uses for updates.
 
 Inside each pass, children come before their parents, in the same order the work loop completed them. That is why a parent's `componentDidMount` can rely on its children's DOM being ready.
 
 > **Remember:** mount, update and unmount are moments of one render-then-commit cycle. Render-phase methods must be pure because they may run again; commit-phase methods and effects run once, after the DOM is ready, and each cleanup undoes the run before it.
 
 In the [lab](/lab) you can step into the commit and see the layout and passive passes on their own.
+
+Classes keep their state on the instance, which lives across updates. A function component has no instance, so the next chapter asks where its state lives, and how React tells a mount from an update when it calls your hooks.

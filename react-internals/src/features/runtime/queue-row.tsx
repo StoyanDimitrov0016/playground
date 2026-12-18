@@ -12,8 +12,9 @@ export function QueueRow({ label, pkg, items }: QueueRowProps) {
   const meta = PACKAGES[pkg];
 
   return (
-    <div className="flex items-start gap-2">
-      <span className="text-faint w-28 shrink-0 pt-0.5 font-mono text-[11px]">{label}</span>
+    // A row of its parent's two-column grid, so every label column fits the longest label.
+    <div className="col-span-2 grid grid-cols-subgrid items-start">
+      <span className="text-faint pt-0.5 font-mono text-[11px]">{label}</span>
       <ul className="flex min-w-0 flex-wrap gap-1">
         {items.length === 0 ? <li className="text-faint font-mono text-[11px]">empty</li> : null}
         {items.map((item) => (

@@ -40,7 +40,7 @@ export function FiberInspector({
       </header>
 
       <InspectorSection title="Tree pointers" field="return · child · sibling · alternate">
-        <dl className="grid grid-cols-[5rem_1fr] items-center gap-y-1 font-mono text-[11px]">
+        <dl className="grid grid-cols-[max-content_minmax(0,1fr)] items-center gap-x-3 gap-y-1 font-mono text-[11px]">
           <dt className="text-faint">return</dt>
           <dd>
             <FiberLink fiber={lookup(fiber.returnId)} onSelect={onSelect} />
@@ -61,7 +61,7 @@ export function FiberInspector({
       </InspectorSection>
 
       <InspectorSection title="Props" field="pendingProps → memoizedProps">
-        <dl className="grid grid-cols-[7rem_1fr] gap-y-1 font-mono text-[11px]">
+        <dl className="grid grid-cols-[max-content_minmax(0,1fr)] gap-x-3 gap-y-1 font-mono text-[11px]">
           <dt className="text-faint">pendingProps</dt>
           <dd className="text-ink break-all">{fiber.pendingProps}</dd>
           <dt className="text-faint">memoizedProps</dt>
@@ -100,11 +100,9 @@ export function FiberInspector({
       ) : null}
 
       <InspectorSection title="Work & priority" field="flags · lanes">
-        <div className="flex flex-col gap-1">
+        <div className="grid grid-cols-[max-content_minmax(0,1fr)] gap-x-2 gap-y-1">
           <FlagRow label="flags" names={flags} />
           <FlagRow label="subtreeFlags" names={subtreeFlags} />
-        </div>
-        <div className="flex flex-col gap-1">
           <LaneBits label="lanes" lanes={fiber.lanes} />
           <LaneBits label="childLanes" lanes={fiber.childLanes} />
         </div>
@@ -124,14 +122,16 @@ interface FlagRowProps {
 
 function FlagRow({ label, names }: FlagRowProps) {
   return (
-    <div className="flex items-center gap-2 font-mono text-[11px]">
-      <span className="text-faint w-20 shrink-0">{label}</span>
-      {names.length === 0 ? <span className="text-faint">NoFlags</span> : null}
-      {names.map((name) => (
-        <span key={name} className="bg-pkg-reconciler/15 text-pkg-reconciler rounded-sm px-1.5">
-          {name}
-        </span>
-      ))}
+    <div className="col-span-2 grid grid-cols-subgrid items-center font-mono text-[11px]">
+      <span className="text-faint">{label}</span>
+      <span className="flex flex-wrap gap-1">
+        {names.length === 0 ? <span className="text-faint">NoFlags</span> : null}
+        {names.map((name) => (
+          <span key={name} className="bg-pkg-reconciler/15 text-pkg-reconciler rounded-sm px-1.5">
+            {name}
+          </span>
+        ))}
+      </span>
     </div>
   );
 }

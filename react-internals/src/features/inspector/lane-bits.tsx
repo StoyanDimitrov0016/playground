@@ -13,8 +13,9 @@ export function LaneBits({ lanes, label }: LaneBitsProps) {
   const bits = Array.from({ length: TotalLanes }, (_, index) => 1 << index);
 
   return (
-    <div className="flex items-center gap-2">
-      <span className="text-faint w-20 shrink-0 font-mono text-[11px]">{label}</span>
+    // A row of its parent's two-column grid, so every label column fits the longest label.
+    <div className="col-span-2 grid grid-cols-subgrid items-center">
+      <span className="text-faint font-mono text-[11px]">{label}</span>
       <div className="flex gap-px" title={`${laneName(lanes)} (0b${lanes.toString(2)})`}>
         {bits.map((bit) => {
           const on = (lanes & bit) !== 0;

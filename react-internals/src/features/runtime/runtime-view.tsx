@@ -1,4 +1,5 @@
 import { laneName, type Snapshot } from "~/engine";
+import { DISPATCHERS } from "~/content/dispatchers";
 import { LaneBits } from "~/features/inspector/lane-bits";
 
 import { QueueRow } from "./queue-row";
@@ -20,19 +21,19 @@ export function RuntimeView({ snapshot }: RuntimeViewProps) {
 
   return (
     <div className="flex flex-col gap-3">
-      <div className="flex flex-col gap-1.5">
+      <div className="grid grid-cols-[max-content_minmax(0,1fr)] gap-x-2 gap-y-1.5">
         <QueueRow label="running now" pkg="browser" items={loop.running ? [loop.running] : []} />
         <QueueRow label="microtasks" pkg="react-reconciler" items={loop.microtasks} />
         <QueueRow label="tasks (scheduler)" pkg="scheduler" items={loop.macrotasks} />
         <QueueRow label="parked updates" pkg="react-reconciler" items={parked} />
       </div>
-      <div className="border-line flex flex-col gap-1 border-t pt-3">
+      <div className="border-line grid grid-cols-[max-content_minmax(0,1fr)] gap-x-2 gap-y-1 border-t pt-3">
         <LaneBits label="pendingLanes" lanes={snapshot.rootPendingLanes} />
         <LaneBits label="renderLanes" lanes={snapshot.renderLanes} />
       </div>
-      <dl className="border-line grid grid-cols-[8rem_1fr] gap-y-1 border-t pt-3 font-mono text-[11px]">
+      <dl className="border-line grid grid-cols-[max-content_minmax(0,1fr)] gap-x-3 gap-y-1 border-t pt-3 font-mono text-[11px]">
         <dt className="text-faint">ReactSharedInternals.H</dt>
-        <dd className="text-pkg-react">{snapshot.dispatcher}</dd>
+        <dd className={DISPATCHERS[snapshot.dispatcher].tone}>{snapshot.dispatcher}</dd>
         <dt className="text-faint">executionContext</dt>
         <dd className="text-ink">{snapshot.executionContext}</dd>
         <dt className="text-faint">updatePriority</dt>

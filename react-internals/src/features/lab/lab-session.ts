@@ -1,7 +1,9 @@
-import { createEngine, type Engine, type Step } from "~/engine";
+import { createEngine, type Engine, type Phase, type Step } from "~/engine";
 import { createStore, type Store } from "~/lib/store";
 import { compileJsx } from "~/sandbox/compile";
 import { evaluateModule, formatLogValues } from "~/sandbox/evaluate";
+
+import { getStageStops, type StageStop } from "./stage-stops";
 
 export const SPEEDS = [
   { label: "0.25×", ms: 1200 },
@@ -21,6 +23,8 @@ export interface LabState {
   cursor: number;
   playing: boolean;
   speedMs: number;
+  /** Set when "Next"/"Back" landed on a phase's stop: the phase the reader is looking at. */
+  stage: Phase | null;
   pendingWork: boolean;
   error: string | null;
   setupError: string | null;
@@ -39,9 +43,9 @@ export interface LabSession {
   togglePlay: () => void;
   pause: () => void;
   runToIdle: () => void;
-  /** Jump to the first step of the next phase, ignoring beginWork/completeWork flips. */
+  /** Play through the next phase, step by step, and stop at its end. */
   nextStage: () => void;
-  /** Jump back to the start of this phase, or of the previous one when already there. */
+  /** Jump back to the end of the previous phase. */
   prevStage: () => void;
   setSpeed: (ms: number) => void;
   dispose: () => void;
@@ -53,6 +57,7 @@ const INITIAL_STATE: LabState = {
   cursor: -1,
   playing: false,
   speedMs: 300,
+  stage: null,
   pendingWork: false,
   error: null,
   setupError: null,
@@ -61,6 +66,10 @@ const INITIAL_STATE: LabState = {
 };
 
 const MAX_RUN_TO_IDLE = 20_000;
+/** How long playing through one phase takes, whatever its number of steps. */
+const STAGE_PLAY_MS = 900;
+const MIN_STEP_MS = 16;
+const MAX_STEP_MS = 160;
 
 /**
  * Owns one engine instance and the playback cursor over its steps.
@@ -71,6 +80,7 @@ export function createLabSession(): LabSession {
   let engine: Engine | null = null;
   let unsubscribe: (() => void) | null = null;
   let timer: ReturnType<typeof setInterval> | null = null;
+  let stageTarget: StageStop | null = null;
   let driving = false;
 
   /** Engine notifications caused by our own `advance()` calls must not trigger autoplay. */
@@ -117,7 +127,24 @@ export function createLabSession(): LabSession {
 
   const pause = (): void => {
     stopTimer();
-    store.set((state) => (state.playing ? { ...state, playing: false } : state));
+
+    // Stopped halfway through a phase: the label follows the step again.
+    const target = stageTarget;
+    const halfway = !!target && store.get().cursor !== target.index;
+
+    stageTarget = null;
+    store.set((state) => {
+      if (!state.playing && !halfway) {
+        return state;
+      }
+
+      return { ...state, playing: false, stage: halfway ? null : state.stage };
+    });
+  };
+
+  /** Any move that is not "Next"/"Back" drops the phase label back to the step's own phase. */
+  const leaveStage = (): void => {
+    store.set((state) => (state.stage === null ? state : { ...state, stage: null }));
   };
 
   /** Move one step forward, asking the engine for more work at the end of the log. */
@@ -150,7 +177,7 @@ export function createLabSession(): LabSession {
   };
 
   const play = (): void => {
-    store.set((state) => ({ ...state, playing: true }));
+    store.set((state) => ({ ...state, playing: true, stage: null }));
     startTimer();
   };
 
@@ -165,7 +192,7 @@ export function createLabSession(): LabSession {
     }
 
     sync();
-    store.set((state) => ({ ...state, cursor: state.stepCount - 1 }));
+    store.set((state) => ({ ...state, cursor: state.stepCount - 1, stage: null }));
   };
 
   const load = (source: string, container: HTMLElement): void => {
@@ -234,6 +261,7 @@ export function createLabSession(): LabSession {
       // Something outside the lab (a click, a timer) queued work: take ONE step into it and
       // wait, so the reader walks through the phases instead of watching them fly by.
       if (state.pendingWork && atEnd && !state.playing) {
+        leaveStage();
         stepForward();
       }
     });
@@ -242,32 +270,90 @@ export function createLabSession(): LabSession {
     runToIdle();
   };
 
+  /** Where the reader is, as a stop: the stage label if set, else the current step's phase. */
+  const currentPhase = (): Phase | null => {
+    const { cursor, stage } = store.get();
+
+    return stage ?? steps()[cursor]?.phase ?? null;
+  };
+
+  const positionIn = (stops: readonly StageStop[]): number => {
+    const { cursor } = store.get();
+    const phase = currentPhase();
+
+    return stops.findIndex((stop) => stop.index === cursor && stop.phase === phase);
+  };
+
   const nextStage = (): void => {
     pause();
 
-    const startPhase = steps()[store.get().cursor]?.phase ?? null;
+    let target: StageStop | null = null;
+    let guard = 0;
 
-    while (stepForward()) {
-      const current = steps()[store.get().cursor] ?? null;
+    // Generate steps until the end of the next phase is known.
+    while (guard < MAX_RUN_TO_IDLE) {
+      const stops = getStageStops(steps(), !engine?.hasPendingWork());
+      const position = positionIn(stops);
+      const { cursor } = store.get();
 
-      if (current?.phase !== startPhase) {
-        return;
+      target =
+        position >= 0
+          ? (stops[position + 1] ?? null)
+          : (stops.find((stop) => stop.index > cursor) ?? null);
+
+      if (target || !advanceEngine()) {
+        break;
       }
+
+      sync();
+      guard += 1;
     }
+
+    sync();
+
+    if (!target) {
+      return;
+    }
+
+    const goal = target;
+    const distance = goal.index - store.get().cursor;
+
+    if (distance <= 0) {
+      store.set((state) => ({ ...state, stage: goal.phase }));
+
+      return;
+    }
+
+    stageTarget = goal;
+    store.set((state) => ({ ...state, playing: true, stage: goal.phase }));
+
+    const stepMs = Math.min(MAX_STEP_MS, Math.max(MIN_STEP_MS, STAGE_PLAY_MS / distance));
+
+    timer = setInterval(() => {
+      store.set((state) => ({ ...state, cursor: Math.min(state.cursor + 1, goal.index) }));
+
+      if (store.get().cursor >= goal.index) {
+        stopTimer();
+        stageTarget = null;
+        store.set((state) => ({ ...state, playing: false }));
+      }
+    }, stepMs);
   };
 
   const prevStage = (): void => {
     pause();
 
-    const all = steps();
-    let index = Math.max(0, store.get().cursor - 1);
-    const phase = all[index]?.phase ?? null;
+    const stops = getStageStops(steps(), !engine?.hasPendingWork());
+    const position = positionIn(stops);
+    const { cursor } = store.get();
+    const earlier = stops.filter((stop) => stop.index < cursor);
+    const target = position > 0 ? (stops[position - 1] ?? null) : (earlier.at(-1) ?? null);
 
-    while (index > 0 && all[index - 1]?.phase === phase) {
-      index -= 1;
+    if (!target) {
+      return;
     }
 
-    store.set((state) => ({ ...state, cursor: index }));
+    store.set((state) => ({ ...state, cursor: target.index, stage: target.phase }));
   };
 
   return {
@@ -279,17 +365,19 @@ export function createLabSession(): LabSession {
     load,
     next: () => {
       pause();
+      leaveStage();
       stepForward();
     },
     prev: () => {
       pause();
-      store.set((state) => ({ ...state, cursor: Math.max(0, state.cursor - 1) }));
+      store.set((state) => ({ ...state, cursor: Math.max(0, state.cursor - 1), stage: null }));
     },
     seek: (index) => {
       pause();
       store.set((state) => ({
         ...state,
         cursor: Math.max(0, Math.min(index, state.stepCount - 1)),
+        stage: null,
       }));
     },
     togglePlay: () => {

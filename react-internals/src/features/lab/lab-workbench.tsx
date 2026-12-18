@@ -55,14 +55,14 @@ export function LabWorkbench({ scenario, onScenarioChange }: LabWorkbenchProps) 
         <StepperBar session={session} />
       </TourSpot>
 
-      <div className="grid items-start gap-4 lg:grid-cols-[380px_minmax(0,1fr)]">
+      <div className="grid items-start gap-4 lg:grid-cols-[minmax(20rem,1fr)_minmax(0,2fr)]">
         <div className="flex flex-col gap-4">
           <PhaseCard session={session} />
           <TourSpot id="app" tour={tour} side="right">
             <AppPanel
               source={source}
               containerRef={containerRef}
-              viewingHistory={cursor < steps.length - 1}
+              viewingHistory={steps.slice(cursor + 1).some((item) => item.tone === "dom")}
               error={setupError ?? error}
               logs={logs}
               hint={idle ? scenario.tryThis : null}
@@ -75,7 +75,10 @@ export function LabWorkbench({ scenario, onScenarioChange }: LabWorkbenchProps) 
             fibers={snapshot?.fibers ?? {}}
             currentRootId={snapshot?.currentRootId ?? null}
             alternateRootId={snapshot?.alternateRootId ?? null}
-            inProgress={!!snapshot && (snapshot.renderInProgress || !!snapshot.finishedWorkId)}
+            inProgress={
+              !!snapshot &&
+              (snapshot.renderInProgress || !!snapshot.finishedWorkId || step?.phase === "render")
+            }
             workInProgressId={snapshot?.workInProgressId ?? null}
             focusId={step?.fiberId ?? null}
             selectedKey={selectedKey}

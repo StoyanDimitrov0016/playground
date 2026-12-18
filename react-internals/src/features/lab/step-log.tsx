@@ -35,7 +35,9 @@ export function StepLog({ steps, cursor, onSeek }: StepLogProps) {
   }, [cursor]);
 
   return (
-    <ol className="flex flex-col font-mono text-[11.5px]">
+    // Columns: number, package dot, function, title. Rows share them through subgrid, so the
+    // function column is as wide as the longest name shown.
+    <ol className="grid grid-cols-[max-content_max-content_max-content_minmax(0,1fr)] font-mono text-[11.5px]">
       {visible.map((step) => {
         const isActive = step.index === cursor;
         const meta = PACKAGES[step.pkg];
@@ -46,20 +48,23 @@ export function StepLog({ steps, cursor, onSeek }: StepLogProps) {
             key={step.index}
             ref={isActive ? activeRef : null}
             data-index={step.index}
-            className={cn(startsTask && "mt-2 border-t border-line pt-1")}
+            className={cn(
+              "col-span-4 grid grid-cols-subgrid",
+              startsTask && "mt-2 border-t border-line pt-1",
+            )}
           >
             <button
               type="button"
               onClick={() => onSeek(step.index)}
               className={cn(
-                "flex w-full items-baseline gap-2 rounded-sm px-2 py-0.5 text-left transition-colors hover:bg-panel-2",
+                "col-span-4 grid grid-cols-subgrid items-baseline gap-x-2 rounded-sm px-2 py-0.5 text-left transition-colors hover:bg-panel-2",
                 isActive && "bg-panel-2",
                 step.index > cursor && "opacity-45",
               )}
             >
-              <span className="text-faint w-10 shrink-0 text-right">{step.index + 1}</span>
-              <span className={cn("size-1.5 shrink-0 -translate-y-px rounded-full", meta.dot)} />
-              <span className={cn("w-56 shrink-0 truncate", meta.text)}>{step.fn}</span>
+              <span className="text-faint text-right">{step.index + 1}</span>
+              <span className={cn("size-1.5 -translate-y-px self-center rounded-full", meta.dot)} />
+              <span className={meta.text}>{step.fn}</span>
               <span className={cn("truncate", isActive ? "text-ink" : "text-muted")}>
                 {step.title}
               </span>

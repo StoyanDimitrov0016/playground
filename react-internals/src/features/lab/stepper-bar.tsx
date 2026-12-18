@@ -18,7 +18,8 @@ export function StepperBar({ session }: StepperBarProps) {
   const cursor = useLabState({ session, select: (state) => state.cursor });
   const playing = useLabState({ session, select: (state) => state.playing });
   const pendingWork = useLabState({ session, select: (state) => state.pendingWork });
-  const story = getStageStory(steps, cursor);
+  const stage = useLabState({ session, select: (state) => state.stage });
+  const story = getStageStory(steps, cursor, stage);
   const atEnd = cursor >= steps.length - 1 && !pendingWork;
 
   return (

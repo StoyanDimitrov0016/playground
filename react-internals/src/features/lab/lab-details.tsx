@@ -19,12 +19,12 @@ export interface LabDetailsProps {
   compiled: CompileOutcome;
 }
 
-/** The fine print: every internal call, the queues, and the compiled code. Fixed height. */
+/** The fine print: every internal call, the queues, and the compiled code. A steady height, capped by the screen. */
 export function LabDetails({ session, steps, step, cursor, snapshot, compiled }: LabDetailsProps) {
   return (
     <Tabs
       defaultValue="steps"
-      className="border-line bg-panel flex h-112 flex-col rounded-xl border"
+      className="border-line bg-panel flex h-[min(28rem,70dvh)] flex-col rounded-xl border"
     >
       <TabsList>
         <TabsTrigger value="steps">Every step</TabsTrigger>

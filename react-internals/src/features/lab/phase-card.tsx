@@ -1,4 +1,8 @@
+import { Link } from "@tanstack/react-router";
+
+import { DISPATCHERS } from "~/content/dispatchers";
 import { PACKAGES } from "~/content/packages";
+import type { DispatcherName } from "~/engine/context";
 import { cn } from "~/ui/cn";
 
 import type { LabSession } from "./lab-session";
@@ -13,7 +17,9 @@ export interface PhaseCardProps {
 export function PhaseCard({ session }: PhaseCardProps) {
   const steps = useLabSteps({ session });
   const cursor = useLabState({ session, select: (state) => state.cursor });
-  const story = getStageStory(steps, cursor);
+  const stage = useLabState({ session, select: (state) => state.stage });
+  const story = getStageStory(steps, cursor, stage);
+  const dispatcher = steps[cursor]?.snapshot.dispatcher ?? "ContextOnlyDispatcher";
 
   if (!story.phase) {
     return (
@@ -22,6 +28,7 @@ export function PhaseCard({ session }: PhaseCardProps) {
         <p className="text-muted mt-1.5">
           Nothing is scheduled. Use your app below to start an update.
         </p>
+        <DispatcherLine dispatcher={dispatcher} />
       </section>
     );
   }
@@ -30,8 +37,15 @@ export function PhaseCard({ session }: PhaseCardProps) {
     <section className="border-line bg-panel rounded-xl border p-5">
       <h2 className="text-ink text-xl font-semibold">{story.phase.label}</h2>
       <p className="text-muted mt-1.5">{story.phase.plain}</p>
+      <DispatcherLine dispatcher={dispatcher} />
+      {story.hiddenCount > 0 ? (
+        <p className="text-faint mt-3 text-xs">
+          {story.hiddenCount} earlier {story.hiddenCount === 1 ? "moment" : "moments"} in “Every
+          step” below
+        </p>
+      ) : null}
       <ol className="border-line mt-4 flex flex-col gap-0.5 border-t pt-3">
-        {story.moments.map((moment) => (
+        {story.moments.map(({ step: moment, count }) => (
           <li key={moment.index}>
             <button
               type="button"
@@ -45,11 +59,36 @@ export function PhaseCard({ session }: PhaseCardProps) {
                 className={cn("size-2 shrink-0 rounded-full", PACKAGES[moment.pkg].dot)}
                 title={PACKAGES[moment.pkg].label}
               />
-              {moment.title}
+              <span className="min-w-0 flex-1">{moment.title}</span>
+              {count > 1 ? <span className="text-faint font-mono text-xs">×{count}</span> : null}
             </button>
           </li>
         ))}
       </ol>
     </section>
+  );
+}
+
+interface DispatcherLineProps {
+  dispatcher: DispatcherName;
+}
+
+/** Which hook implementation is plugged in right now, in the colors of the Dispatcher chapter. */
+function DispatcherLine({ dispatcher }: DispatcherLineProps) {
+  const info = DISPATCHERS[dispatcher];
+
+  return (
+    <div className="border-line bg-surface mt-4 flex flex-col gap-1 rounded-lg border px-3 py-2">
+      <p className="flex flex-wrap items-baseline gap-x-2 font-mono text-xs">
+        <Link
+          to="/dispatcher"
+          className="text-faint hover:text-ink underline-offset-2 hover:underline"
+        >
+          ReactSharedInternals.H
+        </Link>
+        <span className={cn("font-medium", info.tone)}>{dispatcher}</span>
+      </p>
+      <p className="text-muted min-h-10 text-xs">{info.hooks}</p>
+    </div>
   );
 }

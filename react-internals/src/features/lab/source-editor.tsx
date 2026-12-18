@@ -16,7 +16,7 @@ export function SourceEditor({ source }: SourceEditorProps) {
         value={source.draft}
         onChange={source.setDraft}
         onSubmit={source.apply}
-        className="min-h-80 flex-1"
+        className="h-[min(30rem,65dvh)]"
       />
       <div className="border-line flex items-center gap-1 border-t px-2 py-1.5">
         <Button variant="solid" disabled={!source.dirty} onClick={source.apply}>

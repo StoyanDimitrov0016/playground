@@ -56,6 +56,8 @@ export function PhaseTrack({ current, size = "sm", progress = true, onSelect }: 
                 "mt-1.5 text-center whitespace-nowrap",
                 large ? "text-sm" : "text-[11px]",
                 isCurrent ? "text-ink font-medium" : "text-faint",
+                // Six small labels do not fit a phone: there, only the current one is shown.
+                !large && !isCurrent && "invisible sm:visible",
               )}
             >
               {phase.label}

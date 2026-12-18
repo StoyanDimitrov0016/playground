@@ -25,7 +25,8 @@ function RootComponent() {
   return (
     <SidebarProvider>
       <AppSidebar />
-      <SidebarInset>
+      {/* min-w-0: a long line in a code block scrolls inside it instead of widening the page. */}
+      <SidebarInset className="min-w-0">
         <AppTopBar />
         <Outlet />
       </SidebarInset>

@@ -1,6 +1,7 @@
 import { StrictMode, useEffect, useId, useRef, useState, type ReactNode } from "react";
 
 import { Button } from "~/ui/button";
+import { ResetButton } from "~/ui/reset-button";
 import { cn } from "~/ui/cn";
 import { IsolatedRoot } from "~/ui/isolated-root";
 import { Switch } from "~/ui/switch";
@@ -108,9 +109,7 @@ export function LifecycleDemo() {
           <Switch id={strictId} checked={strict} onCheckedChange={changeStrict} />
           StrictMode
         </label>
-        <Button size="xs" variant="ghost" onClick={reset}>
-          Reset
-        </Button>
+        <ResetButton onClick={reset} />
       </div>
 
       <div className="border-line bg-surface flex min-h-20 flex-col justify-center gap-1 rounded-lg border px-3 py-2">

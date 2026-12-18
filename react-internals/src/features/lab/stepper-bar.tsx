@@ -25,12 +25,12 @@ export function StepperBar({ session }: StepperBarProps) {
   return (
     <nav
       aria-label="Phases"
-      className="border-line bg-panel flex items-center gap-6 rounded-xl border px-5 py-3"
+      className="border-line bg-panel flex flex-col gap-3 rounded-xl border p-3 sm:flex-row sm:items-center sm:gap-6 sm:px-5"
     >
-      <div className="min-w-0 flex-1">
+      <div className="min-w-0 sm:flex-1">
         <PhaseTrack current={story.phase?.id ?? null} />
       </div>
-      <div className="flex items-center gap-1">
+      <div className="flex items-center justify-end gap-1">
         <Button
           size="xs"
           variant="ghost"

@@ -2,66 +2,13 @@
 // The React Compiler would memoize these children on its own and hide the point of the demo,
 // so this file opts out: every component here re-renders the way hand-written React does.
 
-import { memo, useId, useLayoutEffect, useRef, useState, type RefObject } from "react";
+import { memo, useId, useState } from "react";
+
+import { DemoBox, useRenderFlash } from "~/features/render-flash/render-flash";
 
 import { Button } from "~/ui/button";
+import { ResetButton } from "~/ui/reset-button";
 import { Switch } from "~/ui/switch";
-
-/** Counts this component's committed renders and flashes its badge each time it renders. */
-function useRenderFlash(): RefObject<HTMLSpanElement | null> {
-  const badgeRef = useRef<HTMLSpanElement | null>(null);
-  const renders = useRef(0);
-  const counted = useRef<object | null>(null);
-  // A new object per render. StrictMode runs a mount's effects twice in development; both runs
-  // see the same object, so each committed render is counted once.
-  const thisRender = {};
-
-  // No dependency list: runs after every render of this component, and only then.
-  useLayoutEffect(() => {
-    if (counted.current === thisRender) {
-      return;
-    }
-
-    counted.current = thisRender;
-    renders.current += 1;
-
-    const badge = badgeRef.current;
-
-    if (!badge) {
-      return;
-    }
-
-    badge.textContent = `rendered ${renders.current}×`;
-    badge.animate(
-      [{ backgroundColor: "color-mix(in srgb, var(--color-pkg-react) 45%, transparent)" }, {}],
-      { duration: 700, easing: "ease-out" },
-    );
-  });
-
-  return badgeRef;
-}
-
-interface DemoBoxProps {
-  name: string;
-  detail: string;
-}
-
-function DemoBox({ name, detail }: DemoBoxProps) {
-  const badgeRef = useRenderFlash();
-
-  return (
-    <div className="border-line bg-surface flex items-center justify-between gap-3 rounded-lg border px-3 py-2">
-      <div className="min-w-0">
-        <p className="text-ink font-mono text-sm">{`<${name}>`}</p>
-        <p className="text-faint truncate text-xs">{detail}</p>
-      </div>
-      <span
-        ref={badgeRef}
-        className="text-muted-foreground shrink-0 rounded-sm px-1.5 py-0.5 font-mono text-xs"
-      />
-    </div>
-  );
-}
 
 interface SkippableProps {
   /** Stands in for "wrapped in memo": while true, React keeps the old output. */
@@ -88,7 +35,18 @@ const Footer = memo<SkippableProps>(function Footer() {
 }, skipWhenAsked);
 
 /** A parent with state and three children: which of them run again after setCount? */
+/** Reset remounts the figure, so the render counts start again at 1. */
 export function RerenderDemo() {
+  const [run, setRun] = useState(0);
+
+  return <RerenderFigure key={run} onReset={() => setRun((value) => value + 1)} />;
+}
+
+interface RerenderFigureProps {
+  onReset: () => void;
+}
+
+function RerenderFigure({ onReset }: RerenderFigureProps) {
   const [count, setCount] = useState(0);
   const [memoized, setMemoized] = useState(false);
   const memoId = useId();
@@ -104,6 +62,7 @@ export function RerenderDemo() {
           <Switch id={memoId} checked={memoized} onCheckedChange={setMemoized} />
           wrap Title and Footer in memo
         </label>
+        <ResetButton onClick={onReset} className="ml-auto" />
       </div>
 
       <div className="border-line flex flex-col gap-2 rounded-lg border border-dashed p-3">
